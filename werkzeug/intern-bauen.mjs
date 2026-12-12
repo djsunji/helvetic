@@ -127,11 +127,12 @@ button:disabled{opacity:.65;cursor:default}
   function b64(u) { var s = ''; for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }
   function ready() { document.body.classList.remove('wait'); pw.focus(); }
   function show(html) { document.open(); document.write(html); document.close(); }
+  function showLoaded(html) { if (document.readyState === 'complete') show(html); else window.addEventListener('load', function () { setTimeout(function () { show(html); }, 0); }); }
   function decrypt(k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(P.i) }, k, bytes(P.c)).then(function (b) { return new TextDecoder().decode(b); }); }
   if (!window.crypto || !crypto.subtle) { ready(); err.textContent = 'Dieser Browser kann die Seite nicht entschlüsseln. Bitte einen aktuellen Browser verwenden.'; go.disabled = true; return; }
   var raw = null; try { raw = sessionStorage.getItem(KEY) || localStorage.getItem(KEY); } catch (e) { }
   if (raw) {
-    crypto.subtle.importKey('raw', bytes(raw), 'AES-GCM', false, ['decrypt']).then(decrypt).then(show).catch(function () {
+    crypto.subtle.importKey('raw', bytes(raw), 'AES-GCM', false, ['decrypt']).then(decrypt).then(showLoaded).catch(function () {
       try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); } catch (e) { } ready();
     });
   } else ready();

@@ -205,3 +205,32 @@ var RULES = [
   { t: 'Safety & Emergency Procedures', every: '12 Monate', g: 'Cockpit, Kabine', win: '3 Monate', rem: '60, 30, 7 Tage' },
   { t: 'Winter Operations', every: '12 Monate, fällig vor 20.12.', g: 'Cockpit, Ground', win: 'ab 1.10.', rem: '30, 7 Tage' }
 ];
+
+/* Feedback und Fragen der Teilnehmenden (Beispiel) */
+var FEEDBACK = {
+  winter: { avg: 4.6, n: 212, dist: [148, 46, 12, 4, 2], com: [
+    { s: 5, t: 'Das Video mit den vier Schritten ist super: kurz und klar.', d: '10.12.2026' },
+    { s: 4, t: 'Folie 4 ist auf dem iPad im Hochformat etwas klein.', d: '09.12.2026' },
+    { s: 3, t: 'Die Übung war einfach, gerne mehr Fälle mit Grenzwerten.', d: '07.12.2026' }] },
+  sec: { avg: 4.2, n: 388, dist: [190, 120, 52, 18, 8], com: [
+    { s: 4, t: 'Gute Beispiele aus dem Alltag.', d: '08.12.2026' },
+    { s: 3, t: 'Einige Testfragen sind zweideutig formuliert.', d: '02.12.2026' }] },
+  dg: { avg: 3.8, n: 301, dist: [98, 102, 61, 27, 13], com: [
+    { s: 2, t: 'Zu viel Text auf den Folien, lieber Bilder von echten Fällen.', d: '06.12.2026' },
+    { s: 5, t: 'Endlich klar, was mit Powerbanks gilt.', d: '01.12.2026' }] },
+  crm: { avg: 4.4, n: 144, dist: [80, 44, 14, 4, 2], com: [
+    { s: 5, t: 'Die Fallbeispiele aus dem eigenen Betrieb sind Gold wert.', d: '05.12.2026' }] }
+};
+var QA = {
+  winter: [
+    { q: 'Ab wann läuft die Holdover-Zeit nach der neuen Revision?', a: 'Ab Beginn der letzten Anwendung, also ab Start des Anti-Icing. So steht es in OM-A 8.2.4, Revision 14.', d: '05.12.2026' },
+    { q: 'Muss ich das Training jedes Jahr machen?', a: 'Ja. Winter Operations ist jährlich fällig, jeweils vor Beginn der Wintersaison.', d: '28.11.2026' }],
+  dg: [
+    { q: 'Wo finde ich die aktuelle Liste der verbotenen Gegenstände?', a: 'Im OM-A im Kapitel Gefahrgut und als Merkblatt unter Manuals.', d: '30.11.2026' }]
+};
+var QOPEN = [
+  { c: 'winter', q: 'Gilt der Anti-Icing-Code auch, wenn nur mit Type I enteist wurde?', who: 'Cockpit', d: '11.12.2026' },
+  { c: 'winter', q: 'Kann ich die Holdover-Tabelle auch offline auf dem iPad öffnen?', who: 'Cockpit', d: '10.12.2026' },
+  { c: 'dg', q: 'Dürfen Powerbanks im Crew-Gepäck in den Frachtraum?', who: 'Kabine', d: '09.12.2026' },
+  { c: 'sec', q: 'Wem melde ich einen verdächtigen Gegenstand im Crew-Bereich zuerst?', who: 'Kabine', d: '08.12.2026' }
+];

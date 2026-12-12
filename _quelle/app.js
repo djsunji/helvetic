@@ -24,6 +24,7 @@ var S = {
   vis: { tab: 'flow', node: 'd', auto: null, wk: 1, ok: {}, winter: true },
   adm: { sel: {}, course: 'winter', ed: {}, uploads: [] },
   notifSeen: false,
+  fb: { stars: 0, sent: {} }, qa: { open: false, mine: {}, done: {} },
   authed: (function () { try { return sessionStorage.getItem('ca-auth') === '1'; } catch (x) { return false; } })(),
   sync: '06:00',
   log: [
@@ -194,6 +195,31 @@ function catalog() {
     '<p class="small mute" style="margin-bottom:12px">' + list.length + ' Trainings</p><div class="cgrid">' + (list.map(card).join('') || '<div class="card">Keine Trainings gefunden.</div>') + '</div>';
 }
 
+/* ---------- Feedback und Fragen ---------- */
+function stars(v) { var o = ''; for (var i = 1; i <= 5; i++) o += '<i class="' + (v >= i - 0.5 ? 'f' : '') + '">' + ic('star') + '</i>'; return '<span class="stars-s" role="img" aria-label="' + String(v).replace('.', ',') + ' von 5 Sternen">' + o + '</span>'; }
+function qaSec(c) {
+  var list = (QA[c.id] || []).map(function (x) { return '<div class="qa"><b>' + x.q + '</b><p>' + x.a + '</p><span class="small mute">Training-Abteilung · ' + x.d + '</span></div>'; })
+    .concat((S.qa.mine[c.id] || []).map(function (x) { return '<div class="qa mine"><b>' + esc(x.q) + '</b><p class="mute">' + ic('clock') + ' Wartet auf Antwort der Training-Abteilung</p><span class="small mute">Deine Frage · ' + x.d + '</span></div>'; }));
+  return '<h2 style="margin-top:4px">Fragen und Antworten</h2><div class="qas">' + (list.join('') || '<p class="mute">Noch keine Fragen zu diesem Training.</p>') + '</div>' +
+    (S.qa.open === c.id ? '<div class="qform"><label for="qtext" class="small" style="font-weight:600">Deine Frage an die Training-Abteilung</label><textarea id="qtext" rows="3" placeholder="Was ist unklar?"></textarea><div class="acts"><button class="btn p sm" id="qsend">' + ic('mail') + ' Frage senden</button><button class="btn s sm" id="qcancel">Abbrechen</button></div></div>'
+      : '<button class="btn s" id="qask" style="margin-top:12px">' + ic('plus') + ' Frage stellen</button>');
+}
+function fbCard() {
+  var F = S.fb;
+  if (F.sent.winter) return '<div class="card fbc done">' + ic('check') + '<div><h3>Danke für dein Feedback</h3><p class="mute" style="margin-top:4px">Es geht anonym an die Training-Abteilung und hilft, das Training zu verbessern.</p></div></div>';
+  return '<div class="card fbc"><h3>Wie hilfreich war das Training?</h3><div class="stars" role="radiogroup" aria-label="Bewertung">' + [1, 2, 3, 4, 5].map(function (n) { return '<button data-star="' + n + '" role="radio" aria-checked="' + (F.stars === n) + '" aria-label="' + n + ' von 5 Sternen" class="' + (n <= F.stars ? 'on' : '') + '">' + ic('star') + '</button>'; }).join('') + '</div>' +
+    '<textarea id="fbtext" rows="2" placeholder="Was war gut, was sollen wir verbessern? (freiwillig)" aria-label="Kommentar"></textarea><div class="acts"><button class="btn p sm" id="fbsend"' + (F.stars ? '' : ' disabled') + '>Feedback senden</button><span class="small mute">Anonym</span></div></div>';
+}
+function fbAdmin(c) {
+  var F = FEEDBACK[c.id], open = QOPEN.map(function (q, i) { return { q: q, i: i }; }).filter(function (x) { return x.q.c === c.id && !S.qa.done[x.i]; });
+  var mx = F ? Math.max.apply(null, F.dist) : 1;
+  var rate = F ? '<div class="fbn"><b>' + F.avg.toFixed(1).replace('.', ',') + '</b><span>' + stars(F.avg) + '<small class="mute">' + F.n + ' Bewertungen</small></span></div>' +
+    '<div class="fbd">' + F.dist.map(function (v, k) { return '<div><span>' + (5 - k) + '</span>' + ic('star') + '<div class="bar"><i style="width:' + (v / mx * 100).toFixed(0) + '%"></i></div><small>' + v + '</small></div>'; }).join('') + '</div>' +
+    '<div class="fbcm">' + F.com.map(function (m) { return '<div>' + stars(m.s) + '<p>' + m.t + '</p><small class="mute">' + m.d + '</small></div>'; }).join('') + '</div>'
+    : '<p class="mute">Noch keine Bewertungen. Das Feedback erscheint hier, sobald die ersten Teilnehmenden fertig sind.</p>';
+  var ql = open.length ? open.map(function (x) { return '<div class="oq"><div><b>' + x.q.q + '</b><small class="mute">' + x.q.who + ' · ' + x.q.d + '</small></div><button class="btn s sm" data-qans="' + x.i + '">' + ic('mail') + ' Antworten</button></div>'; }).join('') : '<p class="mute">Keine offenen Fragen.</p>';
+  return '<div class="sh"><h2>Feedback und Fragen</h2><span class="small mute">' + c.t + '</span></div><div class="fbg"><div class="card"><h3 style="margin-bottom:12px">Bewertung</h3>' + rate + '</div><div class="card"><h3 style="margin-bottom:12px">Offene Fragen (' + open.length + ')</h3>' + ql + '</div></div>';
+}
 function sesNote(c) {
   var s = SESSIONS.filter(function (x) { return x.prep === c.id; })[0];
   if (!s) return '';
@@ -206,16 +232,17 @@ function course() {
     ? '<button class="btn p" data-play="winter" style="width:100%">' + ic('play') + (c.until ? ' Nochmals ansehen' : p ? ' Weitermachen' : ' Training starten') + '</button>'
     : '<button class="btn p" style="width:100%" disabled>' + ic('play') + ' Training starten</button><p class="small mute" style="margin-top:10px">Im Prototyp ist nur „Winter Operations 2026/27“ vollständig befüllt. Dieses Training wäre gleich aufgebaut.</p>';
   return '<div class="ph"><div><button class="lnk" data-back>' + ic('back') + ' Zurück</button><h1>' + c.t + '</h1><p class="mute">' + c.sub + '</p></div></div>' +
-    '<div class="cd"><div>' + cv(c, '<span class="tag">' + c.type + '</span>') +
+    '<div class="cd"><div class="cd-main">' + cv(c, '<span class="tag">' + c.type + '</span>') +
     '<h2 style="margin-top:28px">Inhalt</h2><div class="steps">' + steps.map(function (s, i) {
       var ok = c.id === 'winter' && S.p.done[i];
       return '<div class="stp"><span class="n">' + ic(ok ? 'check' : FMT_IC[s.k]) + '</span><span style="flex:1"><b>' + s.t + '</b>' + (s.d ? '<span class="small mute"> · ' + s.d + '</span>' : '') + '</span>' + (ok ? '<span class="chip c-grn">Erledigt</span>' : '') + '</div>';
     }).join('') + '</div></div>' +
-    '<div class="card" style="position:sticky;top:84px">' + sesNote(c) + ((c.mine || c.due) ? chip(c) : '<span class="chip n c-gr">' + c.type + '</span>') +
+    '<div class="card cd-side" style="position:sticky;top:84px">' + sesNote(c) + ((c.mine || c.due) ? chip(c) : '<span class="chip n c-gr">' + c.type + '</span>') +
     '<div class="facts"><div><span class="mute">Typ</span><b>' + c.type + '</b></div><div><span class="mute">Intervall</span><b>' + (c.every || 'einmalig') + '</b></div><div><span class="mute">Dauer</span><b>ca. ' + c.dur + ' Min.</b></div><div><span class="mute">Für</span><b>' + c.groups.join(', ') + '</b></div>' +
     (c.due ? '<div><span class="mute">Fällig bis</span><b>' + fmt(c.due) + '</b></div>' : '') + (c.until ? '<div><span class="mute">Gültig bis</span><b>' + fmt(c.until) + '</b></div>' : '') + '</div>' +
     (p && !c.until ? '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div class="bar" style="flex:1"><i style="width:' + p + '%"></i></div><span class="small mute">' + p + ' %</span></div>' : '') + btn +
-    '<p class="small mute" style="margin-top:14px;display:flex;gap:8px">' + ic('download') + ' Auf dem iPad auch offline verfügbar</p></div></div>';
+    '<p class="small mute" style="margin-top:14px;display:flex;gap:8px">' + ic('download') + ' Auf dem iPad auch offline verfügbar</p></div>' +
+    '<div class="cd-qa">' + qaSec(c) + '</div></div>';
 }
 
 /* ---------- Player ---------- */
@@ -342,7 +369,7 @@ function stCert() {
   return '<div class="cert"><div><span class="chip c-grn">Bestanden · ' + S.p.score + ' von ' + QUIZ.length + '</span><h2>' + c.t + '</h2><p class="mute">Trainingsnachweis für</p><p style="font-size:21px;font-weight:800;margin-top:2px">' + ME.name + ' · ' + ME.role + '</p>' +
     '<div class="facts" style="max-width:460px"><div><span class="mute">Abgeschlossen</span><b>' + fmt(TODAY) + '</b></div><div><span class="mute">Gültig bis</span><b>' + (c.until ? fmt(c.until) : '31.12.2027') + '</b></div></div>' +
     '<p class="cid">Nachweis-ID CA-2026-118274 · im Trainingsprotokoll gespeichert · für Audits exportierbar</p>' +
-    '<div class="acts"><button class="btn p" data-go="home">Zur Übersicht</button><button class="btn s" id="ccopy">' + ic('copy') + ' Nachweis kopieren</button><button class="btn s" data-go="records">Alle Nachweise</button></div></div>' + seal() + '</div>';
+    '<div class="acts"><button class="btn p" data-go="home">Zur Übersicht</button><button class="btn s" id="ccopy">' + ic('copy') + ' Nachweis kopieren</button><button class="btn s" data-go="records">Alle Nachweise</button></div></div>' + seal() + '</div>' + fbCard();
 }
 
 /* ---------- Manuals ---------- */
@@ -539,7 +566,7 @@ function content() {
     '<div class="drop" id="drop">' + ic('upload') + '<p style="margin-top:6px"><b>Video oder PowerPoint hierher ziehen</b> oder <label for="file">Datei auswählen</label></p><p class="small mute">MP4, MOV, PPTX, PDF. Videos werden für Web und iPad optimiert, PowerPoints automatisch in Folien umgewandelt.</p><input type="file" id="file" class="hide" accept=".mp4,.mov,.m4v,.ppt,.pptx,.pdf,.key" multiple></div><div class="upl">' + ups + '</div>' +
     '<div class="pnav" style="margin-top:18px"><span class="small mute">Änderungen gelten ab der nächsten Zuweisung. Bereits erworbene Nachweise bleiben gültig.</span><button class="btn p" id="edsave">Änderungen speichern</button></div></div>';
   return '<div class="ph"><div>' + admTabs('content') + '<h1>Inhalte und Regeln</h1><p class="mute">Trainings zusammenstellen, Material hochladen, Zielgruppen und Gültigkeit festlegen.</p></div></div>' +
-    '<div class="ed">' + list + editor + '</div>' +
+    '<div class="ed">' + list + editor + '</div>' + fbAdmin(c) +
     '<div class="sh"><h2>Regeln für wiederkehrende Trainings</h2><button class="btn s sm" id="newrule">' + ic('plus') + ' Neue Regel</button></div>' +
     '<div class="card" style="padding:6px 14px"><div class="scroll"><table class="stack"><thead><tr><th>Training</th><th>Intervall</th><th>Zielgruppe</th><th>Erneuerbar</th><th>Erinnerungen</th></tr></thead><tbody>' +
     RULES.map(function (r) { return '<tr><td><b>' + r.t + '</b></td><td>' + r.every + '</td><td>' + r.g + '</td><td>' + r.win + ' vor Ablauf</td><td>' + r.rem + '</td></tr>'; }).join('') + '</tbody></table></div></div>' + ssoCard();
@@ -831,6 +858,8 @@ document.addEventListener('click', function (e) {
     if (S.p.done[0] || at <= S.p.max) S.p.t = at + .01; else toast('Dieses Kapitel ist nach dem ersten Ansehen frei. Das Video startet am Anfang.', 'lock');
     go('player'); return;
   }
+  if ((b = t.closest('[data-star]'))) { var sn = +b.getAttribute('data-star'); S.fb.stars = sn; document.querySelectorAll('[data-star]').forEach(function (x) { var k = +x.getAttribute('data-star'); x.classList.toggle('on', k <= sn); x.setAttribute('aria-checked', String(k === sn)); }); var fs = $('#fbsend'); if (fs) fs.disabled = false; return; }
+  if ((b = t.closest('[data-qans]'))) { S.qa.done[+b.getAttribute('data-qans')] = true; toast('Im Prototyp simuliert: Antwort veröffentlicht, die Person bekommt eine Mail', 'mail'); render(); return; }
   if ((b = t.closest('[data-sess]'))) { var ss = SE(b.getAttribute('data-sess')); toast('Im Prototyp simuliert: ' + ss.t + ' am ' + fmt(ss.d) + ' im Kalender eingetragen', 'cal'); return; }
   if ((b = t.closest('[data-zone]'))) { exPick(b.getAttribute('data-zone')); return; }
   if ((b = t.closest('[data-wk]'))) { S.vis.wk = +b.getAttribute('data-wk'); render(); return; }
@@ -863,6 +892,10 @@ document.addEventListener('click', function (e) {
     case 'snotes': P.notes = !P.notes; render(); break;
     case 'sfs': try { var bs = $('#bigsl'); var pr3 = bs.requestFullscreen ? bs.requestFullscreen() : null; if (pr3 && pr3.catch) pr3.catch(function () { toast('Vollbild ist in dieser Vorschau nicht verfügbar', 'info'); }); } catch (x) { toast('Vollbild ist in dieser Vorschau nicht verfügbar', 'info'); } break;
     case 'exhint': var rest = ZONES.filter(function (z) { return !P.found[z.id]; })[0]; if (rest) { P.hint = rest.id; keepFocus(render); } break;
+    case 'fbsend': S.fb.sent.winter = true; toast('Danke! Dein Feedback geht anonym an die Training-Abteilung.', 'check'); render(); break;
+    case 'qask': S.qa.open = S.course; render(); setTimeout(function () { var q = $('#qtext'); if (q) q.focus(); }, 30); break;
+    case 'qcancel': S.qa.open = false; render(); break;
+    case 'qsend': var qt = $('#qtext'), qv = qt ? qt.value.trim() : ''; if (!qv) { toast('Bitte zuerst eine Frage eingeben.', 'info'); break; } (S.qa.mine[S.course] = S.qa.mine[S.course] || []).push({ q: qv, d: fmt(TODAY) }); S.qa.open = false; toast('Frage gesendet. Die Antwort kommt hierher und per Mail.', 'mail'); render(); break;
     case 'exreset': P.found = {}; P.wrong = {}; P.hint = null; P.done[2] = false; keepFocus(render); break;
     case 'qsub':
       if (Object.keys(P.ans).length < QUIZ.length) { toast('Bitte alle Fragen beantworten', 'info'); break; }
