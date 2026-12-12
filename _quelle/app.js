@@ -80,7 +80,7 @@ function ring(pct) {
 }
 
 /* ---------- Marke (brand.js): neutral leer, die interne Version setzt Logo und Fotos ---------- */
-var PH_ALIAS = { 'c-tech': 'walk', 'c-diff': 'login' };
+var PH_ALIAS = { 'c-tech': 'walk', 'c-diff': 'rumpf' };
 function photo(k) { var P = window.BRAND && BRAND.photos; return (P && (P[k] || (PH_ALIAS[k] && P[PH_ALIAS[k]]))) || null; }
 function brandMark(sz) {
   if (window.BRAND && BRAND.logo) return '<img src="' + BRAND.logo + '" alt="">';
@@ -159,7 +159,7 @@ function home() {
     var isW = feat.id === 'winter', fp = cProg(feat), dn = days(feat.due), L = 2 * Math.PI * 15.5;
     var left = Math.max(5, Math.round(feat.dur * (100 - fp) / 100 / 5) * 5);
     var steps = isW ? '<div class="steps3">' + STEPS.map(function (x, k) { var d = S.p.done[k], c = !d && k === pDone(); return '<span class="' + (d ? 'd' : c ? 'c' : '') + '">' + (d ? ic('check') : '') + STEP_S[x.k] + '</span>'; }).join('') + '</div>' : '';
-    nx = '<article class="next3"><div class="img">' + (isW && photo('next') ? '<img src="' + photo('next') + '" alt="">' : cv(feat)) +
+    nx = '<article class="next3"><div class="img">' + cv(feat) +
       '<span class="chip3">' + ic('clock') + (dn < 0 ? 'Überfällig' : dn === 1 ? 'Noch 1 Tag' : 'Noch ' + dn + ' Tage') + '</span></div>' +
       '<div class="txt"><span class="k3">Als Nächstes · fällig am ' + feat.due.toLocaleDateString('de-CH', { day: 'numeric', month: 'long' }) + '</span><h2>' + feat.t + '</h2>' +
       '<div class="prog3"><div class="ring3"><svg viewBox="0 0 36 36" aria-hidden="true"><defs><linearGradient id="rg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EA1C40"/><stop offset="1" stop-color="#C10226"/></linearGradient></defs><circle cx="18" cy="18" r="15.5" fill="none" stroke="#f1f1f4" stroke-width="4"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="url(#rg3)" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (L * fp / 100).toFixed(1) + ' ' + L.toFixed(1) + '"/></svg><b>' + fp + '%</b></div>' +
@@ -494,9 +494,18 @@ function wkHead() {
   var V = S.vis, nok = Object.keys(V.ok).length;
   return '<b>' + nok + ' von ' + WALK.length + ' Punkten geprüft</b><div class="swr"><button class="sw' + (V.winter ? ' on' : '') + '" id="wwin" aria-label="Winterhinweise anzeigen" aria-pressed="' + V.winter + '"></button> Winterhinweise</div>';
 }
+/* Foto je Prüfpunkt: nur wo das Foto diesen Punkt zeigt (Schlüssel, Bildausschnitt, Zoom) */
+var WALK_PH = { 1: ['nose', 35, 68, 1], 2: ['login', 26, 70, 2.4], 3: ['walk', 50, 50, 1], 5: ['login', 41, 69, 2.4], 6: ['walk', 50, 50, 1], 8: ['band', 70, 50, 1.4] };
+function wkPhoto(w) {
+  var m = WALK_PH[w.id], u = m && photo(m[0]);
+  if (!u) return '';
+  var fx = m[1], fy = m[2], z = m[3];
+  function sh(f) { var lo = f - f * z, hi = f + (100 - f) * z; return Math.min(-lo, Math.max(100 - hi, 50 - f)); }
+  return '<div class="wkph"><img src="' + u + '" alt="" style="object-position:' + fx + '% ' + fy + '%;transform-origin:' + fx + '% ' + fy + '%;transform:translate(' + sh(fx).toFixed(1) + '%,' + sh(fy).toFixed(1) + '%) scale(' + z + ')"></div>';
+}
 function wkDet() {
   var V = S.vis, w = WALK.filter(function (x) { return x.id === V.wk; })[0], i = WALK.indexOf(w), n = WALK.length;
-  return (photo('walk') ? '<div class="wkph"><img src="' + photo('walk') + '" alt=""></div>' : '') +
+  return wkPhoto(w) +
     '<div class="wkno"><span class="n">' + w.id + '</span><span class="small mute">Prüfpunkt ' + w.id + ' von ' + n + (V.ok[w.id] ? ' · geprüft' : '') + '</span></div><h2 style="margin-top:12px">' + w.t + '</h2><p>' + w.d + '</p>' +
     (V.winter ? '<div class="winter">' + ic('snow') + '<span>' + w.w + '</span></div>' : '') +
     '<div class="acts"><button class="btn p" id="wok">' + ic('check') + (V.ok[w.id] ? ' Geprüft, weiter' : ' Als geprüft markieren') + '</button><button class="btn s" data-open-man="omb" data-sec="2.6">' + ic('book') + ' OM-B 2.6</button></div>' +
