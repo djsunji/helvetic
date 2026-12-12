@@ -3,6 +3,8 @@
 Klickbarer Prototyp einer internen Lernplattform für Cockpit, Kabine, Ground und Technik (Flotte Embraer E1 und E2).
 Die Plattform beantwortet zuerst eine Frage: **Was muss ich tun, und bis wann?**
 
+Online ansehen: <https://djsunji.github.io/helvetic/> (GitHub Pages, Branch `main`, Ordner `/`)
+
 Alle Inhalte, Namen und Zahlen sind erfundene Beispiele. Die Anmeldung mit Microsoft (Entra ID, früher Azure AD) ist nur simuliert, es gibt noch kein Backend.
 
 ## Starten
