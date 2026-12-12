@@ -62,7 +62,7 @@ function pDone() { return S.p.done.filter(Boolean).length; }
 function cProg(c) { return c.id === 'winter' ? Math.round(pDone() / 5 * 100) : (c.prog || 0); }
 
 /* ---------- Bausteine ---------- */
-function cv(c, extra, par) { return '<div class="cv">' + cover(c.motif, c.c, par) + (extra || '') + '</div>'; }
+function cv(c, extra, par) { var ph = photo('c-' + c.id); return '<div class="cv' + (ph ? ' phc' : '') + '">' + (ph ? '<img src="' + ph + '" alt=""><i class="phg" aria-hidden="true"></i>' : cover(c.motif, c.c, par)) + (extra || '') + '</div>'; }
 function card(c) {
   var fm = '<span class="fm">' + c.fmt.map(function (f) { return ic(FMT_IC[f]); }).join('') + '</span>';
   var tag = '<span class="tag">' + c.type + '</span>' + (c.isNew ? '<span class="tag new">Neu</span>' : '');
@@ -80,12 +80,14 @@ function ring(pct) {
 }
 
 /* ---------- Marke (brand.js): neutral leer, die interne Version setzt Logo und Fotos ---------- */
-function photo(k) { return (window.BRAND && BRAND.photos && BRAND.photos[k]) || null; }
+var PH_ALIAS = { 'c-tech': 'walk', 'c-diff': 'login' };
+function photo(k) { var P = window.BRAND && BRAND.photos; return (P && (P[k] || (PH_ALIAS[k] && P[PH_ALIAS[k]]))) || null; }
 function brandMark(sz) {
   if (window.BRAND && BRAND.logo) return '<img src="' + BRAND.logo + '" alt="">';
   return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="none" stroke="#E4032E" stroke-width="2.6" stroke-linecap="round"><path d="M5 16c4-7 9-10 14-10-3 2-5.5 5-6.5 10"/></svg>';
 }
 function brandApply() {
+  if (photo('band')) { document.documentElement.classList.add('bph'); document.documentElement.style.setProperty('--band-img', 'url("' + photo('band') + '")'); }
   if (!(window.BRAND && BRAND.logo)) return;
   document.querySelectorAll('.lm').forEach(function (l) { l.classList.add('wide'); l.innerHTML = brandMark(21); });
 }
@@ -96,7 +98,7 @@ var VAL_S = { sep: 'SEP', fat: 'Fatigue', upset: 'UPRT', gdpr: 'Datenschutz', te
 function dmy(str) { var p = str.split('.'); return new Date(+p[2], +p[1] - 1, +p[0]); }
 function ringSvg(p) {
   var L = 2 * Math.PI * 15.5;
-  return '<svg viewBox="0 0 36 36" aria-hidden="true"><defs><linearGradient id="rg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF7A8E"/><stop offset="1" stop-color="#C10226"/></linearGradient></defs><circle cx="18" cy="18" r="15.5" fill="none" stroke="#f1f1f4" stroke-width="4"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="url(#rg3)" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (L * p / 100).toFixed(1) + ' ' + L.toFixed(1) + '"/></svg><b>' + p + '%</b>';
+  return '<svg viewBox="0 0 36 36" aria-hidden="true"><defs><linearGradient id="rg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EA1C40"/><stop offset="1" stop-color="#C10226"/></linearGradient></defs><circle cx="18" cy="18" r="15.5" fill="none" stroke="#f1f1f4" stroke-width="4"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="url(#rg3)" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (L * p / 100).toFixed(1) + ' ' + L.toFixed(1) + '"/></svg><b>' + p + '%</b>';
 }
 function homeLead() {
   var w = C('winter'), oma = M('oma'), acked = 412 + (oma.ack ? 1 : 0), own = openC();
@@ -160,7 +162,7 @@ function home() {
     nx = '<article class="next3"><div class="img">' + (isW && photo('next') ? '<img src="' + photo('next') + '" alt="">' : cv(feat)) +
       '<span class="chip3">' + ic('clock') + (dn < 0 ? 'Überfällig' : dn === 1 ? 'Noch 1 Tag' : 'Noch ' + dn + ' Tage') + '</span></div>' +
       '<div class="txt"><span class="k3">Als Nächstes · fällig am ' + feat.due.toLocaleDateString('de-CH', { day: 'numeric', month: 'long' }) + '</span><h2>' + feat.t + '</h2>' +
-      '<div class="prog3"><div class="ring3"><svg viewBox="0 0 36 36" aria-hidden="true"><defs><linearGradient id="rg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF7A8E"/><stop offset="1" stop-color="#C10226"/></linearGradient></defs><circle cx="18" cy="18" r="15.5" fill="none" stroke="#f1f1f4" stroke-width="4"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="url(#rg3)" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (L * fp / 100).toFixed(1) + ' ' + L.toFixed(1) + '"/></svg><b>' + fp + '%</b></div>' +
+      '<div class="prog3"><div class="ring3"><svg viewBox="0 0 36 36" aria-hidden="true"><defs><linearGradient id="rg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EA1C40"/><stop offset="1" stop-color="#C10226"/></linearGradient></defs><circle cx="18" cy="18" r="15.5" fill="none" stroke="#f1f1f4" stroke-width="4"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="url(#rg3)" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (L * fp / 100).toFixed(1) + ' ' + L.toFixed(1) + '"/></svg><b>' + fp + '%</b></div>' +
       '<div><b>' + (isW ? pDone() + ' von 5 Schritten' : fp + ' % erledigt') + '</b><p class="mute">Noch etwa ' + left + ' Minuten</p></div></div>' + steps +
       '<div class="acts3">' + (isW ? '<button class="btn p lg" data-play="winter">' : '<button class="btn p lg" data-course="' + feat.id + '">') + ic('play') + (fp ? ' Weitermachen' : ' Starten') + '</button><button class="btn s lg" data-course="' + feat.id + '">Details</button></div></div></article>';
   }
@@ -324,7 +326,7 @@ function stVideo() {
 }
 
 var SLC = [
-  '<div style="display:grid;grid-template-columns:1.25fr 1fr;gap:1.6em;align-items:center;height:100%"><div><div class="kick">Recurrent Training · Cockpit und Ground</div><h3 style="font-size:2.9em;margin:.25em 0 .3em">Winter Operations 2026/27</h3><p style="color:#555;font-size:1.15em">Enteisung, Holdover-Zeit und Anti-Icing-Code</p><p style="margin-top:1.6em;font-size:.72em;color:#777">Crew Training · Version 2026-1 · Beispielinhalt</p></div><div style="aspect-ratio:1;background:linear-gradient(160deg,#A00222,#EA1C40);border-radius:1em;display:grid;place-items:center"><svg viewBox="-60 -60 120 120" style="width:62%">' + MOTIF.snow() + '</svg></div></div>',
+  '<div style="display:grid;grid-template-columns:1.25fr 1fr;gap:1.6em;align-items:center;height:100%"><div><div class="kick">Recurrent Training · Cockpit und Ground</div><h3 style="font-size:2.9em;margin:.25em 0 .3em">Winter Operations 2026/27</h3><p style="color:#555;font-size:1.15em">Enteisung, Holdover-Zeit und Anti-Icing-Code</p><p style="margin-top:1.6em;font-size:.72em;color:#777">Crew Training · Version 2026-1 · Beispielinhalt</p></div><div style="aspect-ratio:1;background:linear-gradient(160deg,#C10226,#EA1C40);border-radius:1em;display:grid;place-items:center"><svg viewBox="-60 -60 120 120" style="width:62%">' + MOTIF.snow() + '</svg></div></div>',
   '<div class="kick">Grundlagen</div><h3>Wann muss enteist werden?</h3><div class="s3c"><div>' + ic('therm') + '<b>+3 °C oder kälter</b><p>Aussentemperatur am Boden, auch bei klarem Himmel.</p></div><div>' + ic('drop') + '<b>Sichtbare Feuchtigkeit</b><p>Niederschlag, Nebel, stehendes Wasser oder Schneematsch.</p></div><div>' + ic('snow') + '<b>Kontamination</b><p>Frost, Eis oder Schnee auf kritischen Flächen.</p></div></div><p style="font-size:.8em;color:#555;margin-top:auto">Details und Ausnahmen: OM-A 8.2.4.</p>',
   '<div class="kick">Fluids</div><h3>Die Fluid-Typen im Überblick</h3><div class="fl">' +
     [['Type I', '#f08a1c', 'Enteisung', 'erhitzt, entfernt Schnee und Eis', 18, 'kurz'], ['Type II', '#b9a878', 'Anti-Icing', 'verdickt, farblos bis hellgelb', 60, 'mittel'], ['Type III', '#d8b70f', 'Anti-Icing', 'für langsamere Flugzeuge', 42, 'mittel'], ['Type IV', '#1f9d55', 'Anti-Icing', 'verdickt, grün eingefärbt', 100, 'am längsten']]

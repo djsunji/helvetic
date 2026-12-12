@@ -149,7 +149,7 @@ function heroArt() {
   for (var y = 70; y < 440; y += 80) grid += '<path d="M0 ' + y + ' Q600 ' + (y - 40) + ' 1200 ' + y + '"/>';
   for (var x = 80; x < 1200; x += 140) grid += '<path d="M' + x + ' 0 Q' + (x + 40) + ' 220 ' + x + ' 440"/>';
   return '<svg viewBox="0 0 1200 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>' +
-    '<linearGradient id="' + g + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A00222"/><stop offset="1" stop-color="#EA1C40"/></linearGradient>' +
+    '<linearGradient id="' + g + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C10226"/><stop offset="1" stop-color="#EA1C40"/></linearGradient>' +
     '<radialGradient id="' + r + '" cx=".72" cy=".55" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>' +
     '<rect width="1200" height="440" fill="url(#' + g + ')"/><rect width="1200" height="440" fill="url(#' + r + ')"/>' +
     '<g fill="none" stroke="#fff" stroke-opacity=".07">' + grid + '</g>' +
