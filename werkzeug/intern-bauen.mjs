@@ -76,7 +76,8 @@ const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k
 const b64 = (u) => Buffer.from(u).toString('base64');
 const payload = JSON.stringify({ v: 1, s: b64(salt), i: b64(iv), n: iterations, c: b64(ct) });
 
-// 3. Passwort-Seite
+// 3. Passwort-Seite (mit den neutralen Icons aus der Quelle)
+const favLinks = (html.match(/<link rel="(?:icon|apple-touch-icon)"[^>]*>/g) || []).join('\n');
 const gate = `<!DOCTYPE html>
 <html lang="de">
 <head>
@@ -85,13 +86,14 @@ const gate = `<!DOCTYPE html>
 <meta name="color-scheme" content="light only">
 <meta name="robots" content="noindex,nofollow">
 <title>Crew Academy · Prototyp</title>
+${favLinks}
 <style>
 :root{color-scheme:light only}
 html,body{margin:0;min-height:100%;background:#fff;color:#1a1a1a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-body{min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:linear-gradient(160deg,#EA1C40 0%,#E4032E 42%,#B00226 100%)}
+body{min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:linear-gradient(115deg,#141C25 0%,#22303D 42%,#4D677F 100%)}
 body.wait .box{visibility:hidden}
-.box{width:100%;max-width:400px;background:#fff;border-radius:24px;padding:32px 28px;box-shadow:0 24px 60px rgba(80,0,16,.35);box-sizing:border-box}
-.mk{width:46px;height:46px;border-radius:13px;background:#E4032E;display:grid;place-items:center;margin-bottom:18px}
+.box{width:100%;max-width:400px;background:#fff;border-radius:24px;padding:32px 28px;box-shadow:0 24px 60px rgba(5,10,18,.45);box-sizing:border-box}
+.mk{width:46px;height:46px;border-radius:13px;background:#F3F4F6;display:grid;place-items:center;margin-bottom:18px}
 h1{font-size:23px;margin:0 0 6px}
 p{margin:0 0 20px;color:#55555f;font-size:15px;line-height:1.45}
 label.f{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
@@ -108,7 +110,7 @@ button:disabled{opacity:.65;cursor:default}
 </head>
 <body class="wait">
 <form class="box" id="f">
-<div class="mk"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 16c4-7 9-10 14-10-3 2-5.5 5-6.5 10"/></svg></div>
+<div class="mk"><svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="gkg" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#EE2647"/><stop offset="1" stop-color="#C8022B"/></linearGradient><clipPath id="gkc"><path d="M13 55 L35 9.5 Q35.6 8.5 36.8 8.5 L49.6 8.5 Q51.3 8.5 51 10.2 L44.6 55 Z"/></clipPath></defs><path d="M13 55 L35 9.5 Q35.6 8.5 36.8 8.5 L49.6 8.5 Q51.3 8.5 51 10.2 L44.6 55 Z" fill="url(#gkg)"/><g clip-path="url(#gkc)"><path d="M8 50 L60 21 L60 26.5 L8 55.5 Z" fill="#fff"/><path d="M8 41.5 L60 12.5 L60 15.8 L8 44.8 Z" fill="#fff" opacity=".6"/></g></svg></div>
 <h1>Crew Academy</h1>
 <p>Interner Prototyp. Gib das Passwort ein, das du bekommen hast.</p>
 <label class="f" for="pw">Passwort</label>

@@ -82,12 +82,24 @@ function ring(pct) {
 /* ---------- Marke (brand.js): neutral leer, die interne Version setzt Logo und Fotos ---------- */
 var PH_ALIAS = { 'c-tech': 'walk', 'c-diff': 'rumpf' };
 function photo(k) { var P = window.BRAND && BRAND.photos; return (P && (P[k] || (PH_ALIAS[k] && P[PH_ALIAS[k]]))) || null; }
+/* Icon: Seitenleitwerk. Neutral mit weissen Streifen; die interne Version bringt icon.svg (mit Schweizerkreuz) und icon-32/-180.png mit */
+var FIN_D = 'M13 55 L35 9.5 Q35.6 8.5 36.8 8.5 L49.6 8.5 Q51.3 8.5 51 10.2 L44.6 55 Z', MK_N = 0;
+function markSvg(sz) {
+  var n = 'mk' + (++MK_N);
+  return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="' + n + 'g" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#EE2647"/><stop offset="1" stop-color="#C8022B"/></linearGradient><clipPath id="' + n + 'c"><path d="' + FIN_D + '"/></clipPath></defs><path d="' + FIN_D + '" fill="url(#' + n + 'g)"/><g clip-path="url(#' + n + 'c)"><path d="M8 50 L60 21 L60 26.5 L8 55.5 Z" fill="#fff"/><path d="M8 41.5 L60 12.5 L60 15.8 L8 44.8 Z" fill="#fff" opacity=".6"/></g></svg>';
+}
 function brandMark(sz) {
   if (window.BRAND && BRAND.logo) return '<img src="' + BRAND.logo + '" alt="">';
-  return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="none" stroke="#E4032E" stroke-width="2.6" stroke-linecap="round"><path d="M5 16c4-7 9-10 14-10-3 2-5.5 5-6.5 10"/></svg>';
+  if (photo('icon')) return '<img src="' + photo('icon') + '" alt="" width="' + sz + '" height="' + sz + '">';
+  return markSvg(sz);
 }
+function setFav(id, u) { var l = document.getElementById(id); if (l && u) l.href = u; }
 function brandApply() {
   if (photo('band')) { document.documentElement.classList.add('bph'); document.documentElement.style.setProperty('--band-img', 'url("' + photo('band') + '")'); }
+  if (photo('icon') && !(window.BRAND && BRAND.logo)) {
+    document.querySelectorAll('.lm').forEach(function (l) { l.innerHTML = brandMark(24); });
+    setFav('fav-svg', photo('icon')); setFav('fav-png', photo('icon-32')); setFav('fav-apple', photo('icon-180'));
+  }
   if (!(window.BRAND && BRAND.logo)) return;
   document.querySelectorAll('.lm').forEach(function (l) { l.classList.add('wide'); l.innerHTML = brandMark(21); });
 }
@@ -495,7 +507,7 @@ function wkHead() {
   return '<b>' + nok + ' von ' + WALK.length + ' Punkten geprüft</b><div class="swr"><button class="sw' + (V.winter ? ' on' : '') + '" id="wwin" aria-label="Winterhinweise anzeigen" aria-pressed="' + V.winter + '"></button> Winterhinweise</div>';
 }
 /* Foto je Prüfpunkt: nur wo das Foto diesen Punkt zeigt (Schlüssel, Bildausschnitt, Zoom) */
-var WALK_PH = { 1: ['nose', 35, 68, 1], 2: ['login', 26, 70, 2.4], 3: ['walk', 50, 50, 1], 5: ['login', 41, 69, 2.4], 6: ['walk', 50, 50, 1], 8: ['band', 70, 50, 1.4] };
+var WALK_PH = { 1: ['nose', 35, 68, 1], 2: ['login', 26, 70, 2.4], 3: ['walk', 50, 50, 1], 5: ['login', 41, 69, 2.4], 6: ['walk', 50, 50, 1], 8: ['heck', 70, 50, 1.4] };
 function wkPhoto(w) {
   var m = WALK_PH[w.id], u = m && photo(m[0]);
   if (!u) return '';
@@ -660,7 +672,7 @@ function addUploads(files) {
 /* ---------- Anmeldung (Microsoft Entra ID, im Prototyp simuliert) ---------- */
 var MSLOGO = '<svg viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>';
 function loginHtml() {
-  return '<div class="lg-art' + (photo('login') ? '' : ' na') + '">' + (photo('login') ? '<img class="lg-img" src="' + photo('login') + '" alt="">' : '') + '<div class="lg-brand"><span class="lm' + (window.BRAND && BRAND.logo ? ' wide' : '') + '">' + brandMark(22) + '</span><span>Crew Academy</span></div>' +
+  return '<div class="lg-art' + (photo('login') ? '' : ' na') + '">' + (photo('login') ? '<img class="lg-img" src="' + photo('login') + '" alt="">' : '') + '<div class="lg-brand"><span class="lm' + (window.BRAND && BRAND.logo ? ' wide' : '') + '">' + brandMark(24) + '</span><span>Crew Academy</span></div>' +
     '<div><h1>Was muss ich tun, und bis wann?</h1><p>Trainings, Manuals und Nachweise an einem Ort. Für Cockpit, Kabine, Ground und Technik.</p></div></div>' +
     '<div class="lg-form"><div><p class="lg-eb">Interne Lernplattform</p><h2 id="lgh">Willkommen</h2><p class="mute" style="margin-top:8px">Melde dich mit deinem Firmenkonto an.</p></div>' +
     '<button class="ms" id="mslogin">' + MSLOGO + '<span>Mit Microsoft anmelden</span></button>' +

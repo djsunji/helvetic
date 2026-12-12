@@ -978,7 +978,7 @@ html.locked .rolesw{display:none}
 /* Kopfbereich: ohne Foto ein ruhiger Himmel-Verlauf, mit Foto das Bild mit Abdunklung links und oben */
 .band{background:linear-gradient(115deg,#141C25 0%,#22303D 42%,#4D677F 100%)}
 .band .deco{display:none}
-html.bph .band{--bpos:72% 56%;background:linear-gradient(90deg,rgba(9,16,26,.72) 0%,rgba(9,16,26,.5) 32%,rgba(9,16,26,.14) 62%,rgba(9,16,26,0) 80%),linear-gradient(180deg,rgba(9,16,26,.5) 0%,rgba(9,16,26,0) 32%,rgba(9,16,26,0) 72%,rgba(9,16,26,.22) 100%),var(--band-img) var(--bpos)/cover no-repeat,#22303D}
+html.bph .band{--bpos:72% 60%;background:linear-gradient(90deg,rgba(9,16,26,.72) 0%,rgba(9,16,26,.5) 32%,rgba(9,16,26,.14) 62%,rgba(9,16,26,0) 80%),linear-gradient(180deg,rgba(9,16,26,.5) 0%,rgba(9,16,26,0) 32%,rgba(9,16,26,0) 72%,rgba(9,16,26,.22) 100%),var(--band-img) var(--bpos)/cover no-repeat,#22303D}
 @media(max-width:760px){html.bph .band{background:linear-gradient(180deg,rgba(9,16,26,.62) 0%,rgba(9,16,26,.44) 45%,rgba(9,16,26,.5) 100%),var(--band-img) var(--bpos)/cover no-repeat,#22303D}}
 .bandin .chip{box-shadow:0 2px 10px rgba(10,16,26,.18)}
 /* Kursbilder mit Foto */

@@ -23,7 +23,7 @@ Node.js 18 oder neuer, keine weiteren Pakete:
 node werkzeug/intern-bauen.mjs --quelle _quelle --fotos PFAD/fotos --passwort-datei PFAD/passwort.txt --aus index.html
 ```
 
-Im Ordner `fotos` (alles optional): `logo.svg` oder `logo.png`, `next.jpg` (Karte „Als Nächstes“), `walk.jpg` (Walkaround), `login.jpg` (Anmeldeseite) und `c-<kurs-id>.jpg` für das Titelbild eines Kurses, z. B. `c-winter.jpg`. Fotos vorher auf etwa 1600 px Breite verkleinern.
+Im Ordner `fotos` (alles optional): `band.jpg` (Kopfbild), `login.jpg` (Anmeldeseite), `walk.jpg` (Walkaround-Kachel), `nose.jpg` und `heck.jpg` (Walkaround-Prüfpunkte), `c-<kurs-id>.jpg` für das Titelbild eines Kurses (z. B. `c-winter.jpg`), `icon.svg` mit `icon-32.png` und `icon-180.png` (Icon oben links, im Browser-Tab und auf dem Handy) sowie `logo.svg` oder `logo.png` für einen Schriftzug. Bilder nur dort einsetzen, wo sie zum Thema passen. Fotos vorher auf etwa 1600 bis 2000 px Breite verkleinern.
 
 ## Neutrale Version lokal starten
 
@@ -44,7 +44,7 @@ Dann <http://localhost:8000> aufrufen.
 - **Nachweise:** alle Trainings, Checks und Lizenzen mit Gültigkeit
 - **Verwaltung** (Training-Abteilung): Compliance-Übersicht nach Gruppe und Training, Inhalte und Regeln (Zielgruppen, Gültigkeit, Erinnerungen, Upload von Videos und PowerPoints)
 
-Design: Entwurf 3 „Airline-App“ mit rotem Kopfband, Farbverlauf und Navigation oben, grosser Karte „Als Nächstes“, stark gerundeten Karten und der Schrift Figtree. Farben nach dem Corporate Design der Airline (Rot #E4032E, Grautöne #40494F und #848687). Auf dem Handy mit Tab-Leiste unten. Immer heller Hintergrund, auch wenn das Gerät auf dunkel eingestellt ist.
+Design: Entwurf 3 „Airline-App“ mit Kopfband (Foto oder dunkles Anthrazit) und Navigation oben, grosser Karte „Als Nächstes“, stark gerundeten Karten und der Schrift Figtree. Farben nach dem Corporate Design der Airline: Rot #E4032E nur als Akzent, Grautöne #40494F und #848687. Auf dem Handy mit Tab-Leiste unten. Immer heller Hintergrund, auch wenn das Gerät auf dunkel eingestellt ist.
 
 ## Dateien
 
