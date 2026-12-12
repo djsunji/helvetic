@@ -25,6 +25,7 @@ var S = {
   adm: { sel: {}, course: 'winter', ed: {}, uploads: [] },
   notifSeen: false,
   fb: { stars: 0, sent: {} }, qa: { open: false, mine: {}, done: {} },
+  role: 'pilot', lead: { reminded: false },
   authed: (function () { try { return sessionStorage.getItem('ca-auth') === '1'; } catch (x) { return false; } })(),
   sync: '06:00',
   log: [
@@ -91,11 +92,55 @@ function brandApply() {
 
 /* ---------- Ansichten ---------- */
 var STEP_S = { video: 'Video', slides: 'Folien', exercise: 'Übung', manual: 'Manual', test: 'Test' };
-var VAL_S = { sep: 'SEP', fat: 'Fatigue', upset: 'UPRT', gdpr: 'Datenschutz', tech: 'Tech Refresher', 'Medical Class 1': 'Medical', 'LPC/OPC Simulator': 'LPC/OPC' };
+var VAL_S = { sep: 'SEP', fat: 'Fatigue', upset: 'UPRT', gdpr: 'Datenschutz', tech: 'Tech Refresher', 'Medical Class 1': 'Medical', 'LPC/OPC Simulator': 'LPC/OPC', 'Line Check Kabine': 'Line Check', 'Medizinische Tauglichkeit': 'Medical' };
 function dmy(str) { var p = str.split('.'); return new Date(+p[2], +p[1] - 1, +p[0]); }
+function ringSvg(p) {
+  var L = 2 * Math.PI * 15.5;
+  return '<svg viewBox="0 0 36 36" aria-hidden="true"><defs><linearGradient id="rg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF7A8E"/><stop offset="1" stop-color="#C10226"/></linearGradient></defs><circle cx="18" cy="18" r="15.5" fill="none" stroke="#f1f1f4" stroke-width="4"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="url(#rg3)" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (L * p / 100).toFixed(1) + ' ' + L.toFixed(1) + '"/></svg><b>' + p + '%</b>';
+}
+function homeLead() {
+  var w = C('winter'), oma = M('oma'), acked = 412 + (oma.ack ? 1 : 0), own = openC();
+  var nq = QOPEN.filter(function (q, i) { return !S.qa.done[i]; }).length, od7 = OVERDUE.filter(function (o) { return o.d > 7; }).length;
+  var tot = 0, dn = 0; WINTER_ST.forEach(function (x) { tot += x.n; dn += x.d; });
+  var pct = Math.round(dn / tot * 100), rest = tot - dn, wd = days(D(2026, 12, 20));
+  var dateStr = TODAY.toLocaleDateString('de-CH', { weekday: 'long', day: 'numeric', month: 'long' });
+  var head = '<div class="ph hh"><div><p class="hd">' + dateStr + '</p><h1>Hallo ' + ME.name + ', ' + OVERDUE.length + ' Personen sind überfällig.</h1><div class="pills3">' +
+    '<button data-go="compliance">' + ic('chart') + '93 % der Pflichttrainings gültig</button>' +
+    '<button data-go="content">' + ic('mail') + nq + (nq === 1 ? ' Frage offen' : ' Fragen offen') + '</button>' +
+    '<button data-go="trainings">' + ic('cap') + own.length + ' eigene Trainings offen</button></div></div></div>';
+  var nx = '<article class="next3"><div class="img">' + cv(w) + '<span class="chip3">' + ic('clock') + 'Noch ' + wd + ' Tage</span></div>' +
+    '<div class="txt"><span class="k3">Im Blick · fällig am 20. Dezember</span><h2>' + w.t + '</h2>' +
+    '<div class="prog3"><div class="ring3">' + ringSvg(pct) + '</div><div><b>' + dn + ' von ' + tot + ' Personen fertig</b><p class="mute">' + rest + ' noch offen, Erinnerungen laufen automatisch</p></div></div>' +
+    '<div class="steps3">' + WINTER_ST.map(function (x) { return '<span>' + x.g + ' ' + x.d + ' von ' + x.n + '</span>'; }).join('') + '</div>' +
+    '<div class="acts3">' + (S.lead.reminded ? '<button class="btn p lg wide" disabled>' + ic('check') + ' Erinnerung gesendet</button>' : '<button class="btn p lg wide" id="leadrem">' + ic('mail') + ' Erinnerung an ' + rest + ' senden</button>') +
+    '<button class="btn s lg" data-go="compliance">Compliance</button></div></div></article>';
+  var todo = [
+    { i: 'alert', t: OVERDUE.length + ' Personen überfällig', m: od7 + ' davon seit mehr als 7 Tagen', ch: 'Heute', r: true, a: 'data-go="compliance"' },
+    { i: 'mail', t: nq + (nq === 1 ? ' offene Frage' : ' offene Fragen'), m: 'an die Training-Abteilung', ch: nq ? 'Neu' : 'Erledigt', r: nq > 0, a: 'data-go="content"' },
+    { i: 'star', t: 'Dangerous Goods: ' + FEEDBACK.dg.avg.toFixed(1).replace('.', ',') + ' Sterne', m: 'Kommentare zu den Folien', ch: 'Prüfen', r: false, a: 'data-go="content" data-ed="dg"' },
+    { i: 'book', t: 'OM-A Rev. ' + oma.rev + ' bestätigt', m: acked + ' von 600 · bis ' + oma.ackBy.slice(0, 6), ch: days(dmy(oma.ackBy)) + ' Tage', r: true, a: 'data-go="compliance"' }
+  ];
+  var cards = todo.map(function (x) { return '<button class="c3" ' + x.a + '><span class="ico">' + ic(x.i) + '</span><b>' + x.t + '</b><span class="m"><span>' + x.m + '</span><span class="chip3' + (x.r ? ' r' : '') + '">' + x.ch + '</span></span></button>'; }).join('');
+  var grp = GROUPS.map(function (g) { var v = HEAT[g.n].filter(function (x) { return x !== null; }); return { n: g.n, p: g.p, a: Math.round(v.reduce(function (a, b) { return a + b; }, 0) / v.length) }; });
+  var gbox = '<div class="box3"><div class="sh3"><h3>Erfüllung nach Gruppe</h3><button class="lnk3" data-go="compliance">Details</button></div><div class="gb3">' + grp.map(function (g) {
+    return '<div class="' + (g.a < 90 ? 'lo' : '') + '"><span><b>' + g.n + '</b><small>' + g.p + ' Pers.</small></span><span class="bar"><i style="width:' + g.a + '%"></i></span><em>' + g.a + ' %</em></div>';
+  }).join('') + '</div></div>';
+  var fbs = Object.keys(FEEDBACK).map(function (k) { return { c: C(k), f: FEEDBACK[k] }; }).sort(function (a, b) { return a.f.avg - b.f.avg; });
+  var fbox = '<div class="box3"><div class="sh3"><h3>Bewertungen</h3><button class="lnk3" data-go="content">Inhalte</button></div><div class="fb3">' + fbs.map(function (x) {
+    return '<button data-go="content" data-ed="' + x.c.id + '"><span><b>' + x.c.t + '</b><small>' + x.f.n + ' Bewertungen</small></span><span class="sc">' + stars(x.f.avg) + '<em>' + x.f.avg.toFixed(1).replace('.', ',') + '</em></span></button>';
+  }).join('') + '</div></div>';
+  var sbox = '<div class="box3"><div class="sh3"><h3>Präsenzkurse</h3><span class="small mute">Belegung</span></div><div class="st3">' + SEATS.map(function (x) {
+    return '<div><span class="dd"><b>' + x.d.getDate() + '</b>' + MON_S[x.d.getMonth()] + '</span><span class="tx"><b>' + x.t + '</b><small>' + x.b + ' von ' + x.n + ' Plätzen belegt</small><span class="bar"><i style="width:' + Math.round(x.b / x.n * 100) + '%"></i></span></span></div>';
+  }).join('') + '</div></div>';
+  return head + nx +
+    '<section class="sec3"><div class="sh3"><h3>Handlungsbedarf</h3><button class="lnk3" data-go="compliance">Zur Compliance</button></div><div class="cards3">' + cards + '</div></section>' +
+    '<section class="sec3 lead3">' + gbox + fbox + sbox + '</section>' +
+    '<section class="sec3"><div class="sh3"><h3>Neu im Katalog</h3><button class="lnk3" data-go="catalog">Zum Katalog</button></div><div class="hscroll">' + COURSES.filter(function (c) { return c.isNew; }).map(card).join('') + '</div></section>';
+}
 function home() {
+  if (S.role === 'leitung') return homeLead();
   var open = openC(), w = C('winter'), oma = M('oma');
-  var feat = !w.until ? w : open[0];
+  var feat = w.mine && !w.until ? w : open[0];
   var urgent = open.filter(function (c) { return days(c.due) <= 14; }).length;
   var unack = MANUALS.filter(function (m) { return !m.ack; });
   var vals = COURSES.filter(function (c) { return c.mine && c.until && c.until >= TODAY; }).map(function (c) { return { t: VAL_S[c.id] || c.t, d: c.until }; })
@@ -125,7 +170,8 @@ function home() {
   SESSIONS.forEach(function (s) { later.push({ i: 'cal', t: s.t, m: fmt(s.d).slice(0, 6) + ' · ' + s.time.slice(0, 5) + ' Uhr', n: days(s.d), a: 'data-go="trainings" data-sx="' + s.id + '"' }); });
   later.sort(function (a, b) { return a.n - b.n; });
   var cards = later.slice(0, 4).map(function (x) { return '<button class="c3" ' + x.a + '><span class="ico">' + ic(x.i) + '</span><b>' + x.t + '</b><span class="m"><span>' + x.m + '</span><span class="chip3' + (x.n <= 30 ? ' r' : '') + '">' + x.n + ' Tage</span></span></button>'; }).join('');
-  var walk = '<button class="walk3' + (photo('walk') ? '' : ' na') + '" data-go="visual" data-vt="walk">' + (photo('walk') ? '<img src="' + photo('walk') + '" alt="">' : '<span class="w3a">' + ic('route') + '</span>') + '<span class="t"><span><b>Walkaround E195-E2</b><span>8 Prüfpunkte, mit Winterhinweisen</span></span><span class="go">' + ic('right') + '</span></span></button>';
+  var walk = S.role === 'kabine' ? '<button class="walk3 na" data-course="lith"><span class="w3a">' + ic('video') + '</span><span class="t"><span><b>Kurzvideo: Lithium-Batterie-Brand an Bord</b><span>15 Minuten, freiwillig, neu im Katalog</span></span><span class="go">' + ic('right') + '</span></span></button>' :
+    '<button class="walk3' + (photo('walk') ? '' : ' na') + '" data-go="visual" data-vt="walk">' + (photo('walk') ? '<img src="' + photo('walk') + '" alt="">' : '<span class="w3a">' + ic('route') + '</span>') + '<span class="t"><span><b>Walkaround E195-E2</b><span>8 Prüfpunkte, mit Winterhinweisen</span></span><span class="go">' + ic('right') + '</span></span></button>';
   var man = '<div class="box3"><div class="sh3"><h3>Manuals</h3><button class="lnk3" data-go="manuals">Alle</button></div><div class="man3">' + MANUALS.map(function (m) {
     return '<button class="' + (m.ack ? '' : 'n') + '" data-open-man="' + m.id + '" data-sec="' + (m.ack ? m.toc[0].secs[0].no : '8.2.4') + '" aria-label="' + m.full + ', Revision ' + m.rev + (m.ack ? '' : ', neu') + '">' + m.n + '<span>Rev. ' + m.rev + '</span></button>';
   }).join('') + '</div></div>';
@@ -170,7 +216,8 @@ function sessCard(s) {
     '<div class="acts">' + (ok ? '' : '<button class="btn p sm" data-course="' + p.id + '">' + ic('play') + ' Vorbereitung öffnen</button>') + '<button class="btn s sm" data-sess="' + s.id + '">' + ic('cal') + ' In den Kalender</button></div></div></article>';
 }
 function sessSec() {
-  return '<section class="sec3 ses-sec"><div class="sh3"><h3>Präsenzkurse und Simulator</h3><span class="small mute">aus der Crew-Planung, Beispiel</span></div><div class="ses3">' + SESSIONS.map(sessCard).join('') + '</div></section>';
+  if (!SESSIONS.length) return '';
+  return '<section class="sec3 ses-sec"><div class="sh3"><h3>' + (SESSIONS.some(function (x) { return x.k === 'Simulator'; }) ? 'Präsenzkurse und Simulator' : 'Präsenzkurse') + '</h3><span class="small mute">aus der Crew-Planung, Beispiel</span></div><div class="ses3">' + SESSIONS.map(sessCard).join('') + '</div></section>';
 }
 
 function trainings() {
@@ -494,7 +541,7 @@ function compliance() {
   var wk = [51, 52, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], mx = Math.max.apply(null, DUE_WEEKS);
   return '<div class="ph"><div>' + admTabs('compliance') + '<h1>Compliance</h1><p class="mute">Stand ' + fmt(TODAY) + ' · 600 Mitarbeitende · Beispieldaten</p></div><div class="acts" style="margin:0"><button class="btn s" id="csv">' + ic('copy') + ' Überfällige als CSV kopieren</button><button class="btn p" id="audit">' + ic('download') + ' Audit-Bericht erstellen</button></div></div>' +
     '<div class="kpis"><div class="card kpi"><span>Pflichttrainings gültig</span><b>93 %</b><div class="bar"><i style="width:93%"></i></div></div>' +
-    '<div class="card kpi"><span>Personen überfällig</span><b style="color:var(--red)">' + OVERDUE.length + '</b><span>davon 3 seit mehr als 7 Tagen</span></div>' +
+    '<div class="card kpi"><span>Personen überfällig</span><b style="color:var(--red)">' + OVERDUE.length + '</b><span>davon ' + OVERDUE.filter(function (o) { return o.d > 7; }).length + ' seit mehr als 7 Tagen</span></div>' +
     '<div class="card kpi"><span>Fällig in 30 Tagen</span><b style="color:var(--amb)">57</b><span>Erinnerungen laufen automatisch</span></div>' +
     '<div class="card kpi"><span>OM-A Rev. 14 bestätigt</span><b>' + acked + '<span style="font-size:20px;color:var(--mute)"> / 600</span></b><div class="bar"><i style="width:' + (acked / 6).toFixed(1) + '%"></i></div></div></div>' +
     '<div class="g21"><div class="card"><h2>Erfüllung nach Gruppe und Training</h2><div class="scroll" style="margin-top:12px"><table class="heat"><thead><tr><th>Gruppe</th>' + HEAT_COLS.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
@@ -632,22 +679,56 @@ function doLogout() {
 /* ---------- Sidebar, Suche, Benachrichtigungen ---------- */
 var NAV_L = [['home', 'home', 'Start'], ['trainings', 'cap', 'Trainings'], ['catalog', 'grid', 'Katalog'], ['manuals', 'book', 'Manuals'], ['visual', 'route', 'Abläufe'], ['records', 'award', 'Nachweise']];
 var NAV_A = [['compliance', 'chart', 'Compliance'], ['content', 'sliders', 'Inhalte und Regeln']];
+/* ---------- Rollen für die Präsentation ---------- */
+var ROLES = { pilot: { l: 'Pilot', i: 'plane' }, kabine: { l: 'Kabine', i: 'users' }, leitung: { l: 'Training-Leitung', i: 'chart' } };
+var RS = {}, CF = ['mine', 'due', 'done', 'until', 'prog'];
+function snapRole() {
+  var me = {}, cs = {};
+  for (var k in ME) me[k] = ME[k];
+  COURSES.forEach(function (c) { var o = {}; CF.forEach(function (f) { if (c[f] !== undefined) o[f] = c[f]; }); cs[c.id] = o; });
+  return { me: me, courses: cs, ext: EXTERNAL, ses: SESSIONS, notif: NOTIF, log: S.log };
+}
+function fromDef(d) { return { me: d.me, courses: d.courses, ext: d.ext.slice(), ses: d.ses.slice(), notif: d.notif.slice(), log: d.log.slice() }; }
+function applyRole(r) {
+  RS[S.role] = snapRole();
+  var x = RS[r] || fromDef(ROLE_DEF[r]);
+  for (var k in x.me) ME[k] = x.me[k];
+  COURSES.forEach(function (c) { CF.forEach(function (f) { delete c[f]; }); var o = x.courses[c.id] || {}; for (var f in o) c[f] = o[f]; });
+  EXTERNAL = x.ext; SESSIONS = x.ses; NOTIF = x.notif; S.log = x.log;
+  S.role = r; S.notifSeen = false; S.trTab = 'open'; S.adm.sel = {}; S.sx = null;
+  if (!$('#bell .dot')) { var dot = document.createElement('span'); dot.className = 'dot'; $('#bell').appendChild(dot); }
+}
+function setRole(r) {
+  menuOpen(false); closePops();
+  if (!ROLES[r] || r === S.role) return;
+  applyRole(r);
+  toast('Ansicht: ' + ROLES[r].l + ' · ' + ME.name + ', ' + ME.role, ROLES[r].i);
+  go('home');
+}
+function roleBtns() {
+  return Object.keys(ROLES).map(function (k) { var on = k === S.role; return '<button data-role="' + k + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + '>' + ic(ROLES[k].i) + '<span>' + ROLES[k].l + '</span></button>'; }).join('');
+}
 function side() {
   var act = { course: 'trainings', player: 'trainings' }[S.route] || S.route;
   var cnt = { trainings: openC().length, manuals: MANUALS.filter(function (m) { return !m.ack; }).length };
   var cur = function (x) { return act === x[0] ? ' class="on" aria-current="page"' : ''; };
   var a = function (x, icon) { return '<a href="#' + x[0] + '"' + cur(x) + '>' + (icon ? ic(x[1]) : '') + '<span>' + x[2] + '</span>' + (cnt[x[0]] ? '<span class="cnt">' + cnt[x[0]] + '</span>' : '') + '</a>'; };
   var adm = act === 'compliance' || act === 'content';
-  $('#tnav').innerHTML = NAV_L.map(function (x) { return a(x); }).join('') + '<span class="tadm"><span class="tsep" aria-hidden="true"></span><a href="#compliance"' + (adm ? ' class="on" aria-current="page"' : '') + '><span>Verwaltung</span></a></span>';
-  $('#tabbar').innerHTML = [['home', 'home', 'Start'], ['trainings', 'cap', 'Trainings'], ['manuals', 'book', 'Manuals'], ['visual', 'route', 'Abläufe']].map(function (x) { return a(x, true); }).join('') +
+  var lead = S.role === 'leitung';
+  $('#tnav').innerHTML = NAV_L.map(function (x) { return a(x); }).join('') + (lead ? '<span class="tadm"><span class="tsep" aria-hidden="true"></span><a href="#compliance"' + (adm ? ' class="on" aria-current="page"' : '') + '><span>Verwaltung</span></a></span>' : '');
+  $('#tabbar').innerHTML = (lead ? [['home', 'home', 'Start'], ['compliance', 'chart', 'Compliance'], ['content', 'sliders', 'Inhalte'], ['trainings', 'cap', 'Trainings']] : [['home', 'home', 'Start'], ['trainings', 'cap', 'Trainings'], ['manuals', 'book', 'Manuals'], ['visual', 'route', 'Abläufe']]).map(function (x) { return a(x, true); }).join('') +
     '<button id="menub2" aria-label="Mehr: Profil und weitere Seiten" aria-controls="side">' + ic('menu') + '<span>Mehr</span></button>';
   var off = MANUALS.filter(function (m) { return m.offline; }).map(function (m) { return m.n; });
   $('#side').innerHTML = '<div class="mh"><span class="av">' + ME.name[0] + '</span><span><b>' + ME.name + '</b><small>' + ME.role + ' · ' + ME.base + '</small></span></div>' +
-    '<nav aria-label="Alle Seiten"><div class="mg">Lernen</div>' + NAV_L.map(function (x) { return a(x, true); }).join('') + '<div class="mg">Training-Abteilung</div>' + NAV_A.map(function (x) { return a(x, true); }).join('') + '</nav>' +
+    '<div class="rsw"><div class="mg">Ansicht als (Präsentation)</div><div class="rsw-b" role="group" aria-label="Ansicht als">' + roleBtns() + '</div></div>' +
+    '<nav aria-label="Alle Seiten"><div class="mg">Lernen</div>' + NAV_L.map(function (x) { return a(x, true); }).join('') + (lead ? '<div class="mg">Training-Abteilung</div>' + NAV_A.map(function (x) { return a(x, true); }).join('') : '') + '</nav>' +
     '<div class="offl3">' + ic('download') + '<span><b id="offchip"></b><br>' + (off.join(', ') || 'keine') + ' und deine offenen Trainings</span></div>' +
     '<button class="lo3" id="logout">' + ic('logout') + '<span>Abmelden</span></button>';
   $('#offchip').textContent = 'Online · ' + off.length + ' Manuals offline';
   $('#menub').textContent = ME.name[0];
+  var rs = $('#rolesw');
+  if (!rs) { rs = document.createElement('div'); rs.id = 'rolesw'; rs.className = 'rolesw'; rs.setAttribute('role', 'group'); rs.setAttribute('aria-label', 'Präsentation: Ansicht wechseln'); document.body.appendChild(rs); }
+  rs.innerHTML = '<span class="rk">Ansicht als</span>' + roleBtns();
 }
 function menuOpen(on) { $('#side').classList.toggle('open', on); $('#scrim').classList.toggle('on', on); $('#menub').setAttribute('aria-expanded', on); }
 function searchRes(q) {
@@ -807,6 +888,7 @@ function fromHash() {
   var h = location.hash.slice(1);
   prevRoute = S.route;
   S.route = VIEWS[h] ? h : 'home';
+  if ((S.route === 'compliance' || S.route === 'content') && S.role !== 'leitung') { applyRole('leitung'); toast('Ansicht: Training-Leitung · ' + ME.name + ', ' + ME.role, 'chart'); }
   render();
   if (!(S.route === 'manuals' && /s-/.test(document.activeElement && document.activeElement.id || ''))) {
     if (!S.man.jump) window.scrollTo(0, 0);
@@ -827,12 +909,14 @@ function completeCourse() {
 document.addEventListener('click', function (e) {
   var t = e.target, b;
   if (!t.closest('#tsearch') && !t.closest('#bellw') && !t.closest('#sbtn')) closePops();
+  if ((b = t.closest('[data-role]'))) { setRole(b.getAttribute('data-role')); return; }
   if ((b = t.closest('[data-play]'))) { playCourse(); return; }
   if ((b = t.closest('[data-vt]')) && !t.closest('[data-go]')) { S.vis.tab = b.getAttribute('data-vt'); stopAuto(); render(); return; }
   if ((b = t.closest('[data-go]'))) {
     if (b.hasAttribute('data-vt')) S.vis.tab = b.getAttribute('data-vt');
     if (b.hasAttribute('data-c')) S.course = b.getAttribute('data-c');
     if (b.hasAttribute('data-sx')) S.sx = b.getAttribute('data-sx');
+    if (b.hasAttribute('data-ed')) S.adm.course = b.getAttribute('data-ed');
     e.preventDefault(); go(b.getAttribute('data-go')); return;
   }
   if ((b = t.closest('[data-back]'))) { go(prevRoute && ['course', 'player'].indexOf(prevRoute) < 0 ? prevRoute : 'trainings'); return; }
@@ -892,6 +976,7 @@ document.addEventListener('click', function (e) {
     case 'snotes': P.notes = !P.notes; render(); break;
     case 'sfs': try { var bs = $('#bigsl'); var pr3 = bs.requestFullscreen ? bs.requestFullscreen() : null; if (pr3 && pr3.catch) pr3.catch(function () { toast('Vollbild ist in dieser Vorschau nicht verfügbar', 'info'); }); } catch (x) { toast('Vollbild ist in dieser Vorschau nicht verfügbar', 'info'); } break;
     case 'exhint': var rest = ZONES.filter(function (z) { return !P.found[z.id]; })[0]; if (rest) { P.hint = rest.id; keepFocus(render); } break;
+    case 'leadrem': S.lead.reminded = true; toast('Im Prototyp simuliert: Erinnerung an ' + (WINTER_ST[0].n + WINTER_ST[1].n - WINTER_ST[0].d - WINTER_ST[1].d) + ' Personen gesendet', 'mail'); render(); break;
     case 'fbsend': S.fb.sent.winter = true; toast('Danke! Dein Feedback geht anonym an die Training-Abteilung.', 'check'); render(); break;
     case 'qask': S.qa.open = S.course; render(); setTimeout(function () { var q = $('#qtext'); if (q) q.focus(); }, 30); break;
     case 'qcancel': S.qa.open = false; render(); break;

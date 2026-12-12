@@ -934,3 +934,42 @@ body[data-route=home] .app5 .view{background:transparent;margin-top:-112px;paddi
 .cd{grid-template-areas:"main side" "qa side";grid-template-rows:auto 1fr}
 .cd>.cd-main{grid-area:main}.cd>.cd-side{grid-area:side}.cd>.cd-qa{grid-area:qa}
 @media(max-width:1040px){.cd{grid-template-areas:"main" "side" "qa";grid-template-rows:auto}}
+/* v10: Rollen-Umschalter (Präsentation) */
+.rolesw{position:fixed;left:20px;bottom:20px;z-index:60;display:flex;align-items:center;gap:2px;padding:5px;background:rgba(255,255,255,.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(20,20,30,.07);border-radius:999px;box-shadow:0 12px 32px rgba(20,20,30,.16),0 2px 6px rgba(20,20,30,.08)}
+.rolesw .rk{padding:0 8px 0 12px;font-size:12.5px;font-weight:700;color:#7a7a80;white-space:nowrap}
+.rolesw button,.rsw-b button{display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:none;font:inherit;font-size:13.5px;font-weight:700;color:#3a3a40;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.rolesw button .ic,.rsw-b button .ic{width:16px;height:16px;flex:none}
+.rolesw button:hover,.rsw-b button:hover{background:#f3f3f6}
+.rolesw button.on,.rsw-b button.on{background:linear-gradient(135deg,#F03A5A 0%,#E4032E 45%,#B00226 100%);color:#fff;box-shadow:0 4px 12px rgba(228,3,46,.3)}
+.rolesw button:focus-visible,.rsw-b button:focus-visible{outline:3px solid rgba(228,3,46,.35);outline-offset:2px}
+html.locked .rolesw{display:none}
+@media(max-width:1000px){.rolesw{display:none}}
+.rsw{padding-bottom:8px;border-bottom:1px solid #f0f0f2;margin-bottom:4px}
+.rsw-b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px 8px 6px;background:none}
+.rsw-b button{padding:9px 6px;font-size:13px;background:#f5f5f7;flex-direction:column;gap:4px;border-radius:14px;white-space:normal;text-align:center;line-height:1.2}
+.rsw-b button.on{box-shadow:none}
+/* Startseite der Training-Leitung */
+.lead3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.gb3,.fb3,.st3{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.gb3>div{display:grid;grid-template-columns:96px minmax(0,1fr) 44px;align-items:center;gap:10px}
+.gb3 b{display:block;font-size:14.5px}.gb3 small{color:var(--mute);font-size:12px}
+.gb3 .bar{display:block;height:8px;border-radius:99px;background:#f1f1f4;overflow:hidden}
+.gb3 .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#16a35a,#2fbf71)}
+.gb3 .lo .bar i{background:linear-gradient(90deg,#f08a1c,#f6a948)}
+.gb3 em{font-style:normal;font-weight:800;font-size:14px;text-align:right}
+.fb3 button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;margin:0 -10px;border-radius:12px}
+.fb3 button:hover{background:#f6f6f8}
+.fb3 button:focus-visible{outline:3px solid rgba(228,3,46,.35)}
+.fb3 b{display:block;font-size:14.5px}.fb3 small{color:var(--mute);font-size:12px}
+.fb3 .sc{display:flex;align-items:center;gap:8px;flex:none}
+.fb3 .sc em{font-style:normal;font-weight:800;font-size:15px;min-width:26px;text-align:right}
+.st3>div{display:flex;gap:12px;align-items:center}
+.st3 .dd{flex:none;width:50px;height:54px;border-radius:14px;background:linear-gradient(160deg,#F03A5A 0%,#E4032E 50%,#B00226 100%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;line-height:1.1}
+.st3 .dd b{font-size:19px;font-weight:800}
+.st3 .tx{flex:1;min-width:0}
+.st3 .tx b{display:block;font-size:14.5px}.st3 .tx small{display:block;color:var(--mute);font-size:12px;margin:2px 0 6px}
+.st3 .bar{display:block;height:6px;border-radius:99px;background:#f1f1f4;overflow:hidden}
+.st3 .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#FF7A8E,#C10226)}
+@media(max-width:1180px){.lead3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.lead3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.acts3 .btn.wide{flex-basis:100%}}

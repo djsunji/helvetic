@@ -234,3 +234,68 @@ var QOPEN = [
   { c: 'dg', q: 'Dürfen Powerbanks im Crew-Gepäck in den Frachtraum?', who: 'Kabine', d: '09.12.2026' },
   { c: 'sec', q: 'Wem melde ich einen verdächtigen Gegenstand im Crew-Bereich zuerst?', who: 'Kabine', d: '08.12.2026' }
 ];
+
+/* Rollen für die Präsentation: erfundene Personen und Beispieldaten. Pilot = Daten oben. */
+var ROLE_DEF = {
+  kabine: {
+    me: { name: 'Lea', role: 'Flight Attendant E-Jet', group: 'Kabine', base: 'Basis ZRH', staff: 'C-20317' },
+    courses: {
+      aid: { mine: true, due: D(2026, 12, 18), prog: 40 },
+      sec: { mine: true, due: D(2027, 1, 9), prog: 0 },
+      septh: { mine: true, due: D(2027, 1, 18), prog: 0 },
+      omarev: { mine: true, due: D(2027, 1, 31), prog: 0 },
+      svc: { mine: true, due: D(2027, 1, 31), prog: 0 },
+      dg: { mine: true, due: D(2027, 2, 15), prog: 0 },
+      crm: { mine: true, due: D(2027, 2, 28), prog: 0 },
+      sep: { mine: true, done: D(2026, 1, 22), until: D(2027, 1, 31) },
+      fat: { mine: true, done: D(2026, 5, 12), until: D(2027, 5, 31) },
+      gdpr: { mine: true, done: D(2026, 11, 3), until: D(2027, 11, 30) }
+    },
+    ext: [
+      { t: 'Line Check Kabine', until: D(2027, 6, 30), src: 'Crew-Planung' },
+      { t: 'Medizinische Tauglichkeit', until: D(2028, 3, 31), src: 'Personaldaten' }
+    ],
+    ses: [
+      { id: 'sepday', t: 'SEP-Präsenztag Kabine', k: 'Präsenzkurs', d: D(2027, 1, 21), time: '08:00 bis 17:00', loc: 'Trainingszentrum Zürich-Flughafen, Kabinen-Mockup', who: 'SEP-Instruktorin', prep: 'septh', row: 'Safety & Emergency Procedures', what: 'Evakuierung über die Notrutsche, Feuer löschen, Erste Hilfe mit AED', bring: 'Ausweis, Uniform, Turnschuhe' },
+      { id: 'crmws', t: 'CRM-Workshop mit dem Cockpit', k: 'Präsenzkurs', d: D(2027, 3, 10), time: '13:00 bis 17:00', loc: 'Trainingszentrum Zürich-Flughafen, Raum 1', who: 'CRM-Instruktorin', prep: 'crm', row: 'CRM Refresher 2027', what: 'Fallbeispiele zu Threat and Error Management', bring: 'Ausweis' }
+    ],
+    notif: [
+      { i: 'clock', c: 'c-red', t: 'Erste Hilfe an Bord ist in 6 Tagen fällig', s: 'Heute, 07:00', a: 'data-course="aid"' },
+      { i: 'cal', c: 'c-amb', t: 'SEP-Präsenztag Kabine am 21.01.: Vorbereitung bis 18.01. abschliessen', s: 'Gestern, 18:00', a: 'data-go="trainings" data-sx="sepday"' },
+      { i: 'book', c: 'c-amb', t: 'OM-A Revision 14 wartet auf deine Lesebestätigung', s: 'Seit 01.12.2026', a: 'data-open-man="oma" data-sec="8.2.4"' },
+      { i: 'spark', c: 'c-sky', t: 'Neu zugewiesen: Service-Standards 2027', s: 'Vor 3 Tagen', a: 'data-course="svc"' }
+    ],
+    log: [
+      { tm: '03.11.2026 20:14', t: 'Datenschutz und Informationssicherheit abgeschlossen', s: 'Test 9 von 10 · gültig bis 30.11.2027', i: 'award' },
+      { tm: '12.05.2026 19:02', t: 'Fatigue Management abgeschlossen', s: 'Test 8 von 8 · gültig bis 31.05.2027', i: 'award' },
+      { tm: '22.01.2026 16:45', t: 'SEP-Präsenztag Kabine bestanden', s: 'Von der Instruktorin bestätigt · gültig bis 31.01.2027', i: 'award' }
+    ]
+  },
+  leitung: {
+    me: { name: 'Andrea', role: 'Leitung Crew Training', group: 'Verwaltung', base: 'Basis ZRH', staff: 'T-00412' },
+    courses: {
+      sec: { mine: true, due: D(2027, 1, 9), prog: 0 },
+      cyber: { mine: true, due: D(2027, 3, 31), prog: 0 },
+      gdpr: { mine: true, done: D(2026, 10, 8), until: D(2027, 10, 31) }
+    },
+    ext: [],
+    ses: [],
+    notif: [
+      { i: 'alert', c: 'c-red', t: '7 Personen sind überfällig, 2 davon seit mehr als 7 Tagen', s: 'Heute, 07:00', a: 'data-go="compliance"' },
+      { i: 'mail', c: 'c-amb', t: 'Neue Fragen zu Trainings warten auf eine Antwort', s: 'Heute, 06:30', a: 'data-go="content"' },
+      { i: 'star', c: 'c-amb', t: 'Dangerous Goods: 3,8 von 5 Sternen, mehrere Kommentare zu den Folien', s: 'Gestern, 17:10', a: 'data-go="content" data-ed="dg"' },
+      { i: 'users', c: 'c-sky', t: 'Abgleich mit Entra ID: 4 neue Mitarbeitende, Pflichttrainings zugewiesen', s: 'Heute, 06:00', a: 'data-go="content"' }
+    ],
+    log: [
+      { tm: '08.10.2026 10:12', t: 'Datenschutz und Informationssicherheit abgeschlossen', s: 'Test 10 von 10 · gültig bis 31.10.2027', i: 'award' }
+    ]
+  }
+};
+/* Belegung der Präsenzkurse (Sicht Training-Leitung) */
+var SEATS = [
+  { t: 'SEP-Präsenztag Cockpit', d: D(2027, 1, 14), b: 16, n: 18 },
+  { t: 'SEP-Präsenztag Kabine', d: D(2027, 1, 21), b: 22, n: 24 },
+  { t: 'CRM-Workshop Cockpit und Kabine', d: D(2027, 3, 10), b: 9, n: 20 }
+];
+/* Winter Operations: Stand pro Gruppe (passt zur Compliance-Tabelle: Cockpit 71 %, Ground 66 %) */
+var WINTER_ST = [{ g: 'Cockpit', d: 105, n: 148 }, { g: 'Ground', d: 62, n: 94 }];
