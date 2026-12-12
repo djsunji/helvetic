@@ -10,6 +10,7 @@ var COURSES = [
   { id: 'omarev', t: 'OM-A Revision 14: Was ist neu', sub: 'Die drei Änderungen in zehn Minuten', type: 'Einmalig', groups: ['Cockpit', 'Kabine'], due: D(2027, 1, 31), dur: 10, fmt: ['video', 'manual'], motif: 'doc', c: ['#1E2327', '#40494F'], mine: true, prog: 0 },
   { id: 'dg', t: 'Dangerous Goods', sub: 'Gefahrgutklassen, versteckte Gefahrgüter, Lithiumbatterien', type: 'Recurrent', every: '24 Monate', groups: ['Alle'], due: D(2027, 2, 15), dur: 45, fmt: ['video', 'slides', 'test'], motif: 'hazard', c: ['#5E676D', '#848687'], mine: true, prog: 0 },
   { id: 'crm', t: 'CRM Refresher 2027', sub: 'Threat and Error Management, Kommunikation, Entscheiden', type: 'Recurrent', every: '12 Monate', groups: ['Cockpit', 'Kabine'], due: D(2027, 2, 28), dur: 60, fmt: ['video', 'slides', 'test'], motif: 'people', c: ['#B00226', '#EA1C40'], mine: true, prog: 0 },
+  { id: 'septh', t: 'SEP-Theorie 2027', sub: 'Vorbereitung auf den SEP-Präsenztag: Notausrüstung, Abläufe, Test', type: 'Recurrent', every: '12 Monate', groups: ['Cockpit', 'Kabine'], due: D(2027, 1, 11), dur: 40, fmt: ['video', 'slides', 'test'], motif: 'exit', c: ['#7A0016', '#B00226'], mine: true, prog: 0 },
 
   { id: 'sep', t: 'Safety & Emergency Procedures', sub: 'Notausrüstung, Evakuierung, Feuerbekämpfung', type: 'Recurrent', every: '12 Monate', groups: ['Cockpit', 'Kabine'], done: D(2026, 3, 18), until: D(2027, 3, 31), dur: 90, fmt: ['video', 'slides', 'test'], motif: 'exit', c: ['#7A0016', '#B00226'], mine: true },
   { id: 'fat', t: 'Fatigue Management', sub: 'Ermüdung erkennen und melden', type: 'Recurrent', every: '12 Monate', groups: ['Cockpit', 'Kabine'], done: D(2026, 6, 2), until: D(2027, 6, 30), dur: 40, fmt: ['video', 'test'], motif: 'moon', c: ['#1E2327', '#40494F'], mine: true },
@@ -32,6 +33,13 @@ var EXTERNAL = [
   { t: 'Medical Class 1', until: D(2027, 4, 30), src: 'Lizenzdaten' },
   { t: 'LPC/OPC Simulator', until: D(2027, 5, 31), src: 'Crew-Planung' },
   { t: 'Line Check', until: D(2027, 8, 31), src: 'Crew-Planung' }
+];
+
+/* Präsenzkurse und Simulator aus der Crew-Planung (Beispiel). prep = E-Learning, das vorher fertig sein muss; row = Zeile in der Zeitleiste */
+var SESSIONS = [
+  { id: 'sepday', t: 'SEP-Präsenztag', k: 'Präsenzkurs', d: D(2027, 1, 14), time: '08:00 bis 16:30', loc: 'Trainingszentrum Zürich-Flughafen, Raum 2', who: 'SEP-Instruktor', prep: 'septh', row: 'Safety & Emergency Procedures', what: 'Feuer löschen, Notrutsche, Evakuierung, Erste Hilfe', bring: 'Ausweis, Uniform, Turnschuhe' },
+  { id: 'crmws', t: 'CRM-Workshop mit der Kabine', k: 'Präsenzkurs', d: D(2027, 3, 10), time: '13:00 bis 17:00', loc: 'Trainingszentrum Zürich-Flughafen, Raum 1', who: 'CRM-Instruktorin', prep: 'crm', row: 'CRM Refresher 2027', what: 'Fallbeispiele zu Threat and Error Management', bring: 'Ausweis' },
+  { id: 'lpc', t: 'LPC/OPC im Simulator E2', k: 'Simulator', d: D(2027, 5, 18), time: '06:00 bis 10:00', loc: 'Full Flight Simulator E-Jet E2', who: 'TRE', prep: 'tech', row: 'LPC/OPC Simulator', what: 'Briefing eine Stunde vorher, danach vier Stunden Simulator', bring: 'Lizenz, Medical, Ausweis' }
 ];
 
 /* Training Winter Operations: Schritte */

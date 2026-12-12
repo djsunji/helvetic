@@ -121,6 +121,7 @@ function home() {
   var later = [];
   if (!oma.ack) later.push({ i: 'book', t: 'OM-A Revision ' + oma.rev + ' bestätigen', m: 'bis ' + oma.ackBy.slice(0, 6), n: days(dmy(oma.ackBy)), a: 'data-open-man="oma" data-sec="8.2.4"' });
   open.forEach(function (c) { if (c !== feat) later.push({ i: IC[c.motif] ? c.motif : 'cap', t: c.t, m: 'bis ' + fmt(c.due).slice(0, 6) + ' · ' + c.dur + ' Min.', n: days(c.due), a: 'data-course="' + c.id + '"' }); });
+  SESSIONS.forEach(function (s) { later.push({ i: 'cal', t: s.t, m: fmt(s.d).slice(0, 6) + ' · ' + s.time.slice(0, 5) + ' Uhr', n: days(s.d), a: 'data-go="trainings" data-sx="' + s.id + '"' }); });
   later.sort(function (a, b) { return a.n - b.n; });
   var cards = later.slice(0, 4).map(function (x) { return '<button class="c3" ' + x.a + '><span class="ico">' + ic(x.i) + '</span><b>' + x.t + '</b><span class="m"><span>' + x.m + '</span><span class="chip3' + (x.n <= 30 ? ' r' : '') + '">' + x.n + ' Tage</span></span></button>'; }).join('');
   var walk = '<button class="walk3' + (photo('walk') ? '' : ' na') + '" data-go="visual" data-vt="walk">' + (photo('walk') ? '<img src="' + photo('walk') + '" alt="">' : '<span class="w3a">' + ic('route') + '</span>') + '<span class="t"><span><b>Walkaround E195-E2</b><span>8 Prüfpunkte, mit Winterhinweisen</span></span><span class="go">' + ic('right') + '</span></span></button>';
@@ -133,7 +134,7 @@ function home() {
   return head + nx +
     '<section class="sec3"><div class="sh3"><h3>Danach fällig</h3><button class="lnk3" data-go="trainings">Alle Trainings</button></div><div class="cards3">' + cards + '</div></section>' +
     '<section class="sec3 two3">' + walk + '<div class="side3">' + man + val + '</div></section>' +
-    '<section class="sec3"><div class="sh3"><h3>Gültigkeiten in den nächsten 12 Monaten</h3><span class="small mute">inkl. Daten aus Crew-Planung, Beispiel</span></div>' + timeline() + '</section>' +
+    '<section class="sec3"><div class="sh3"><h3>Gültigkeiten in den nächsten 12 Monaten</h3><span class="small mute"><em class="tsm tsm-l" aria-hidden="true"></em> Termin aus der Crew-Planung, Beispiel</span></div>' + timeline() + '</section>' +
     '<section class="sec3"><div class="sh3"><h3>Neu im Katalog</h3><button class="lnk3" data-go="catalog">Zum Katalog</button></div><div class="hscroll">' + COURSES.filter(function (c) { return c.isNew; }).map(card).join('') + '</div></section>';
 }
 
@@ -150,8 +151,25 @@ function timeline() {
     items.map(function (x) {
       var n = days(x.d), p = Math.max(1.5, Math.min(100, n / span * 100));
       var col = n <= 30 ? '#EA1C40' : n <= 90 ? '#f08a1c' : x.open ? '#7a7a7a' : '#16a35a';
-      return '<div class="tlr"><span class="nm">' + x.t + (x.src ? ' <span class="src">' + x.src + '</span>' : '') + '</span><div class="track"><i style="width:' + p.toFixed(1) + '%;background:' + col + ';opacity:.22"></i><b style="left:' + p.toFixed(1) + '%;background:' + col + '"></b></div><span class="dt">' + fmt(x.d) + '</span></div>';
+      var se = SESSIONS.filter(function (z) { return z.row === x.t; })[0], sp = se ? Math.max(1.5, Math.min(100, days(se.d) / span * 100)) : 0;
+      return '<div class="tlr"><span class="nm">' + x.t + (x.src ? ' <span class="src">' + x.src + '</span>' : '') + '</span><div class="track"><i style="width:' + p.toFixed(1) + '%;background:' + col + ';opacity:.22"></i><b style="left:' + p.toFixed(1) + '%;background:' + col + '"></b>' + (se ? '<em class="tsm" style="left:' + sp.toFixed(1) + '%" title="' + se.t + ' am ' + fmt(se.d) + '"></em>' : '') + '</div><span class="dt">' + fmt(x.d) + '</span></div>';
     }).join('') + '</div>';
+}
+
+/* ---------- Präsenzkurse und Simulator ---------- */
+var MON_S = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+function SE(id) { return SESSIONS.filter(function (x) { return x.id === id; })[0]; }
+function prepBy(s) { var p = C(s.prep), d = new Date(s.d); d.setDate(d.getDate() - 3); return p && p.due && p.due < d ? p.due : d; }
+function sessCard(s) {
+  var p = C(s.prep), ok = p && !!p.until, n = days(s.d);
+  return '<article class="se3" id="se-' + s.id + '"><div class="dt" aria-hidden="true"><b>' + s.d.getDate() + '</b><span>' + MON_S[s.d.getMonth()] + '</span><small>' + s.d.getFullYear() + '</small></div>' +
+    '<div class="bd"><span class="k3">' + s.k + ' · in ' + n + ' Tagen</span><h3>' + s.t + '</h3>' +
+    '<span class="ln">' + ic('clock') + '<span>' + fmt(s.d) + ', ' + s.time + '</span></span><span class="ln">' + ic('pin') + '<span>' + s.loc + '</span></span><span class="ln">' + ic('users') + '<span>' + s.what + '. Mitbringen: ' + s.bring + '</span></span>' +
+    '<div class="prep' + (ok ? ' ok' : '') + '">' + ic(ok ? 'check' : 'alert') + '<span>Vorbereitung: <b>' + p.t + '</b>' + (ok ? ' ist erledigt' : ', bis ' + fmt(prepBy(s)) + ' abschliessen') + '</span></div>' +
+    '<div class="acts">' + (ok ? '' : '<button class="btn p sm" data-course="' + p.id + '">' + ic('play') + ' Vorbereitung öffnen</button>') + '<button class="btn s sm" data-sess="' + s.id + '">' + ic('cal') + ' In den Kalender</button></div></div></article>';
+}
+function sessSec() {
+  return '<section class="sec3 ses-sec"><div class="sh3"><h3>Präsenzkurse und Simulator</h3><span class="small mute">aus der Crew-Planung, Beispiel</span></div><div class="ses3">' + SESSIONS.map(sessCard).join('') + '</div></section>';
 }
 
 function trainings() {
@@ -159,6 +177,7 @@ function trainings() {
   var set = S.trTab === 'open' ? o : S.trTab === 'done' ? d : all;
   return '<div class="ph"><div><h1>Meine Trainings</h1><p class="mute">Automatisch zugewiesen nach deiner Funktion: ' + ME.role + '.</p></div>' +
     '<button class="btn s" id="ical">' + ic('cal') + ' Fälligkeiten im Kalender abonnieren</button></div>' +
+    sessSec() + '<div class="sh3" style="margin-top:42px"><h3>E-Learnings</h3></div>' +
     '<div class="seg" style="margin-bottom:20px"><button data-tab="open" class="' + (S.trTab === 'open' ? 'on' : '') + '">Offen (' + o.length + ')</button><button data-tab="done" class="' + (S.trTab === 'done' ? 'on' : '') + '">Erledigt (' + d.length + ')</button><button data-tab="all" class="' + (S.trTab === 'all' ? 'on' : '') + '">Alle (' + all.length + ')</button></div>' +
     '<div class="cgrid">' + set.map(card).join('') + '</div>';
 }
@@ -175,6 +194,11 @@ function catalog() {
     '<p class="small mute" style="margin-bottom:12px">' + list.length + ' Trainings</p><div class="cgrid">' + (list.map(card).join('') || '<div class="card">Keine Trainings gefunden.</div>') + '</div>';
 }
 
+function sesNote(c) {
+  var s = SESSIONS.filter(function (x) { return x.prep === c.id; })[0];
+  if (!s) return '';
+  return '<button class="sesn" data-go="trainings" data-sx="' + s.id + '">' + ic('cal') + '<span>Vorbereitung für <b>' + s.t + '</b> am ' + fmt(s.d) + ', ' + s.time.slice(0, 5) + ' Uhr. ' + (c.until ? 'Erledigt.' : 'Bis ' + fmt(prepBy(s)) + ' abschliessen.') + '</span></button>';
+}
 function course() {
   var c = C(S.course) || C('winter'), p = cProg(c);
   var steps = c.id === 'winter' ? STEPS : c.fmt.map(function (f) { return { k: f, t: FMT_T[f], d: '' }; });
@@ -187,7 +211,7 @@ function course() {
       var ok = c.id === 'winter' && S.p.done[i];
       return '<div class="stp"><span class="n">' + ic(ok ? 'check' : FMT_IC[s.k]) + '</span><span style="flex:1"><b>' + s.t + '</b>' + (s.d ? '<span class="small mute"> · ' + s.d + '</span>' : '') + '</span>' + (ok ? '<span class="chip c-grn">Erledigt</span>' : '') + '</div>';
     }).join('') + '</div></div>' +
-    '<div class="card" style="position:sticky;top:84px">' + ((c.mine || c.due) ? chip(c) : '<span class="chip n c-gr">' + c.type + '</span>') +
+    '<div class="card" style="position:sticky;top:84px">' + sesNote(c) + ((c.mine || c.due) ? chip(c) : '<span class="chip n c-gr">' + c.type + '</span>') +
     '<div class="facts"><div><span class="mute">Typ</span><b>' + c.type + '</b></div><div><span class="mute">Intervall</span><b>' + (c.every || 'einmalig') + '</b></div><div><span class="mute">Dauer</span><b>ca. ' + c.dur + ' Min.</b></div><div><span class="mute">Für</span><b>' + c.groups.join(', ') + '</b></div>' +
     (c.due ? '<div><span class="mute">Fällig bis</span><b>' + fmt(c.due) + '</b></div>' : '') + (c.until ? '<div><span class="mute">Gültig bis</span><b>' + fmt(c.until) + '</b></div>' : '') + '</div>' +
     (p && !c.until ? '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div class="bar" style="flex:1"><i style="width:' + p + '%"></i></div><span class="small mute">' + p + ' %</span></div>' : '') + btn +
@@ -614,6 +638,7 @@ function searchRes(q) {
 }
 var NOTIF = [
   { i: 'snow', c: 'c-red', t: 'Winter Operations ist in 8 Tagen fällig', s: 'Heute, 07:00', a: 'data-course="winter"' },
+  { i: 'cal', c: 'c-amb', t: 'SEP-Präsenztag am 14.01.: Vorbereitung bis 11.01. abschliessen', s: 'Gestern, 18:00', a: 'data-go="trainings" data-sx="sepday"' },
   { i: 'book', c: 'c-amb', t: 'OM-A Revision 14 wartet auf deine Lesebestätigung', s: 'Seit 01.12.2026', a: 'data-open-man="oma" data-sec="8.2.4"' },
   { i: 'spark', c: 'c-sky', t: 'Neu im Katalog: Lithium-Batterie-Brand an Bord', s: 'Vor 2 Tagen', a: 'data-course="lith"' }
 ];
@@ -736,6 +761,7 @@ function render() {
   lastView = key;
   $('#view').innerHTML = (VIEWS[S.route] || home)();
   bandHead();
+  if (S.sx) { var se = S.route === 'trainings' && $('#se-' + S.sx); S.sx = null; if (se) { se.classList.add('hl'); setTimeout(function () { se.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 80); } }
   if (S.route === 'player' && S.p.step === 0) { vDraw(); if (S.p.playing) vPlay(true); }
   if (S.route === 'compliance') drawTrend();
   if (S.route === 'manuals' && S.man.scroll) {
@@ -779,6 +805,7 @@ document.addEventListener('click', function (e) {
   if ((b = t.closest('[data-go]'))) {
     if (b.hasAttribute('data-vt')) S.vis.tab = b.getAttribute('data-vt');
     if (b.hasAttribute('data-c')) S.course = b.getAttribute('data-c');
+    if (b.hasAttribute('data-sx')) S.sx = b.getAttribute('data-sx');
     e.preventDefault(); go(b.getAttribute('data-go')); return;
   }
   if ((b = t.closest('[data-back]'))) { go(prevRoute && ['course', 'player'].indexOf(prevRoute) < 0 ? prevRoute : 'trainings'); return; }
@@ -804,6 +831,7 @@ document.addEventListener('click', function (e) {
     if (S.p.done[0] || at <= S.p.max) S.p.t = at + .01; else toast('Dieses Kapitel ist nach dem ersten Ansehen frei. Das Video startet am Anfang.', 'lock');
     go('player'); return;
   }
+  if ((b = t.closest('[data-sess]'))) { var ss = SE(b.getAttribute('data-sess')); toast('Im Prototyp simuliert: ' + ss.t + ' am ' + fmt(ss.d) + ' im Kalender eingetragen', 'cal'); return; }
   if ((b = t.closest('[data-zone]'))) { exPick(b.getAttribute('data-zone')); return; }
   if ((b = t.closest('[data-wk]'))) { S.vis.wk = +b.getAttribute('data-wk'); render(); return; }
   if ((b = t.closest('[data-tab]'))) { S.trTab = b.getAttribute('data-tab'); render(); return; }
