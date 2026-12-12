@@ -27,7 +27,7 @@ Dann <http://localhost:8000> aufrufen. Das 3D-Modell lädt three.js (r147) von e
 - **Nachweise:** alle Trainings, Checks und Lizenzen mit Gültigkeit
 - **Verwaltung** (Training-Abteilung): Compliance-Übersicht nach Gruppe und Training, Inhalte und Regeln (Zielgruppen, Gültigkeit, Erinnerungen, Upload von Videos und PowerPoints)
 
-Design: Entwurf 3 „Airline-App“ mit rotem Kopfband und Farbverläufen, auf dem Handy mit Tab-Leiste unten. Immer heller Hintergrund, auch wenn das Gerät auf dunkel eingestellt ist.
+Design nach den Corporate-Design-Richtlinien der Airline: Rot #E4032E, Schwarz, Dunkelgrau #40494F, Hellgrau #848687 und Weiss, Schrift Sailec (sonst Arial), eckige Formen ohne Farbverläufe, rote Versal-Titel und Bild-Banner aus dem 3D-Modell. Auf dem Handy mit Tab-Leiste unten. Immer heller Hintergrund, auch wenn das Gerät auf dunkel eingestellt ist.
 
 ## Dateien
 

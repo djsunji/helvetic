@@ -100,10 +100,10 @@ function home() {
     var isW = feat.id === 'winter', fp = cProg(feat), dn = days(feat.due), L = 2 * Math.PI * 15.5;
     var left = Math.max(5, Math.round(feat.dur * (100 - fp) / 100 / 5) * 5);
     var steps = isW ? '<div class="steps3">' + STEPS.map(function (x, k) { var d = S.p.done[k], c = !d && k === pDone(); return '<span class="' + (d ? 'd' : c ? 'c' : '') + '">' + (d ? ic('check') : '') + STEP_S[x.k] + '</span>'; }).join('') + '</div>' : '';
-    nx = '<article class="next3"><div class="img">' + (isW ? '<img src="img/e2-tail.jpg" alt="Embraer E195-E2 mit rotem Seitenleitwerk und Schweizerkreuz">' : cv(feat)) +
+    nx = '<article class="next3"><div class="img">' + (isW ? '<img src="img/e2-side.jpg" alt="Embraer E195-E2 in der Seitenansicht">' : cv(feat)) +
       '<span class="chip3">' + ic('clock') + (dn < 0 ? 'Überfällig' : dn === 1 ? 'Noch 1 Tag' : 'Noch ' + dn + ' Tage') + '</span></div>' +
       '<div class="txt"><span class="k3">Als Nächstes · fällig am ' + feat.due.toLocaleDateString('de-CH', { day: 'numeric', month: 'long' }) + '</span><h2>' + feat.t + '</h2>' +
-      '<div class="prog3"><div class="ring3"><svg viewBox="0 0 36 36" aria-hidden="true"><defs><linearGradient id="rg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a6e"/><stop offset="1" stop-color="#c41f13"/></linearGradient></defs><circle cx="18" cy="18" r="15.5" fill="none" stroke="#f1f1f4" stroke-width="4"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="url(#rg3)" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (L * fp / 100).toFixed(1) + ' ' + L.toFixed(1) + '"/></svg><b>' + fp + '%</b></div>' +
+      '<div class="prog3"><div class="ring3"><svg viewBox="0 0 36 36" aria-hidden="true"><defs><linearGradient id="rg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E4032E"/><stop offset="1" stop-color="#E4032E"/></linearGradient></defs><circle cx="18" cy="18" r="15.5" fill="none" stroke="#f1f1f4" stroke-width="4"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="url(#rg3)" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (L * fp / 100).toFixed(1) + ' ' + L.toFixed(1) + '"/></svg><b>' + fp + '%</b></div>' +
       '<div><b>' + (isW ? pDone() + ' von 5 Schritten' : fp + ' % erledigt') + '</b><p class="mute">Noch etwa ' + left + ' Minuten</p></div></div>' + steps +
       '<div class="acts3">' + (isW ? '<button class="btn p lg" data-play="winter">' : '<button class="btn p lg" data-course="' + feat.id + '">') + ic('play') + (fp ? ' Weitermachen' : ' Starten') + '</button><button class="btn s lg" data-course="' + feat.id + '">Details</button></div></div></article>';
   }
@@ -138,7 +138,7 @@ function timeline() {
   return '<div class="card tl"><div class="tlh"><span>Training</span><div class="mon">' + months + '</div><span style="text-align:right">Datum</span></div>' +
     items.map(function (x) {
       var n = days(x.d), p = Math.max(1.5, Math.min(100, n / span * 100));
-      var col = n <= 30 ? '#e5322d' : n <= 90 ? '#f08a1c' : x.open ? '#7a7a7a' : '#16a35a';
+      var col = n <= 30 ? '#E4032E' : n <= 90 ? '#f08a1c' : x.open ? '#7a7a7a' : '#16a35a';
       return '<div class="tlr"><span class="nm">' + x.t + (x.src ? ' <span class="src">' + x.src + '</span>' : '') + '</span><div class="track"><i style="width:' + p.toFixed(1) + '%;background:' + col + ';opacity:.22"></i><b style="left:' + p.toFixed(1) + '%;background:' + col + '"></b></div><span class="dt">' + fmt(x.d) + '</span></div>';
     }).join('') + '</div>';
 }
@@ -172,7 +172,7 @@ function course() {
     : '<button class="btn p" style="width:100%" disabled>' + ic('play') + ' Training starten</button><p class="small mute" style="margin-top:10px">Im Prototyp ist nur „Winter Operations 2026/27“ vollständig befüllt. Dieses Training wäre gleich aufgebaut.</p>';
   return '<div class="ph"><div><button class="lnk" data-back>' + ic('back') + ' Zurück</button><h1>' + c.t + '</h1><p class="mute">' + c.sub + '</p></div></div>' +
     '<div class="cd"><div>' + cv(c, '<span class="tag">' + c.type + '</span>') +
-    '<h2 style="margin-top:28px">Inhalt</h2><div class="steps">' + steps.map(function (s, i) {
+    '<h2 class="h-cd" style="margin-top:28px">Inhalt</h2><div class="steps">' + steps.map(function (s, i) {
       var ok = c.id === 'winter' && S.p.done[i];
       return '<div class="stp"><span class="n">' + ic(ok ? 'check' : FMT_IC[s.k]) + '</span><span style="flex:1"><b>' + s.t + '</b>' + (s.d ? '<span class="small mute"> · ' + s.d + '</span>' : '') + '</span>' + (ok ? '<span class="chip c-grn">Erledigt</span>' : '') + '</div>';
     }).join('') + '</div></div>' +
@@ -221,7 +221,7 @@ var SLC = [
     [['Type I', '#f08a1c', 'Enteisung', 'erhitzt, entfernt Schnee und Eis', 18, 'kurz'], ['Type II', '#b9a878', 'Anti-Icing', 'verdickt, farblos bis hellgelb', 60, 'mittel'], ['Type III', '#d8b70f', 'Anti-Icing', 'für langsamere Flugzeuge', 42, 'mittel'], ['Type IV', '#1f9d55', 'Anti-Icing', 'verdickt, grün eingefärbt', 100, 'am längsten']]
       .map(function (f) { return '<span class="fsw" style="background:' + f[1] + '">' + f[0] + '</span><span><b>' + f[2] + '</b> · ' + f[3] + '</span><span><span class="hb"><i style="width:' + f[4] + '%"></i></span><small>Holdover-Zeit ' + f[5] + '</small></span>'; }).join('') +
     '</div><p style="font-size:.72em;color:#777;margin-top:auto">Balken schematisch. Massgebend sind die aktuellen Holdover-Tabellen.</p>',
-  '<div class="kick">Neu seit OM-A Revision 14</div><h3>Ab wann läuft die Holdover-Zeit?</h3><div class="hot"><div class="flag" style="left:30%">Holdover-Zeit beginnt</div><div class="seg2"><div style="width:30%;background:#f08a1c">Type I</div><div style="width:25%;background:#1f9d55">Type IV</div><div style="width:30%;background:#9a9a9a">Rollen</div><div style="width:15%;background:#1a1a1a">Start</div></div><div class="brace" style="margin-left:30%;width:70%"></div><div style="margin-left:30%;font-size:.8em;font-weight:700;color:#1a1a1a;margin-top:.35em">Der Start muss innerhalb der Holdover-Zeit liegen</div></div><p style="margin-top:auto;font-size:.95em"><b style="color:#e5322d">Nicht mehr</b> ab Ende der Anti-Icing-Anwendung, <b>sondern</b> ab Beginn der letzten Anwendung.</p>',
+  '<div class="kick">Neu seit OM-A Revision 14</div><h3>Ab wann läuft die Holdover-Zeit?</h3><div class="hot"><div class="flag" style="left:30%">Holdover-Zeit beginnt</div><div class="seg2"><div style="width:30%;background:#f08a1c">Type I</div><div style="width:25%;background:#1f9d55">Type IV</div><div style="width:30%;background:#9a9a9a">Rollen</div><div style="width:15%;background:#1a1a1a">Start</div></div><div class="brace" style="margin-left:30%;width:70%"></div><div style="margin-left:30%;font-size:.8em;font-weight:700;color:#1a1a1a;margin-top:.35em">Der Start muss innerhalb der Holdover-Zeit liegen</div></div><p style="margin-top:auto;font-size:.95em"><b style="color:#E4032E">Nicht mehr</b> ab Ende der Anti-Icing-Anwendung, <b>sondern</b> ab Beginn der letzten Anwendung.</p>',
   '<div class="kick">Kommunikation</div><h3>Der Anti-Icing-Code</h3><div class="code"><div><small>Fluid-Typ</small>TYPE IV</div><div><small>Konzentration</small>100</div><div><small>Beginn letzte Anwendung</small>07:45</div><div><small>Kontrolle</small>COMPLETED</div></div><p style="margin-top:1.1em;color:#555">Gesprochen: „Type four, one hundred, zero seven four five, post de-icing check completed.“</p><p style="margin-top:auto;font-size:.85em">Das Cockpit bestätigt alle vier Angaben und vergleicht die Startzeit mit der Holdover-Tabelle.</p>',
   '<div class="kick">Zusammenfassung</div><h3>Das Wichtigste</h3><div class="take"><div><i>1</i><span>Bei +3 °C oder kälter und Feuchtigkeit immer auf Kontamination prüfen.</span></div><div><i>2</i><span>Holdover-Zeit ab Beginn der letzten Anwendung rechnen.</span></div><div><i>3</i><span>Anti-Icing-Code vollständig empfangen und bestätigen, sonst kein Start.</span></div></div>'
 ];
@@ -564,7 +564,7 @@ function addUploads(files) {
 /* ---------- Anmeldung (Microsoft Entra ID, im Prototyp simuliert) ---------- */
 var MSLOGO = '<svg viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>';
 function loginHtml() {
-  return '<div class="lg-art"><img class="lg-img" src="img/e2-tail.jpg" alt=""><div class="lg-brand"><span class="lm"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d52b1e" stroke-width="2.6" stroke-linecap="round"><path d="M5 16c4-7 9-10 14-10-3 2-5.5 5-6.5 10"/></svg></span><span>Crew Academy</span></div>' +
+  return '<div class="lg-art"><img class="lg-img" src="img/e2-tail.jpg" alt=""><div class="lg-brand"><span class="lm"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E4032E" stroke-width="2.6" stroke-linecap="round"><path d="M5 16c4-7 9-10 14-10-3 2-5.5 5-6.5 10"/></svg></span><span>Crew Academy</span></div>' +
     '<div><h1>Was muss ich tun, und bis wann?</h1><p>Trainings, Manuals und Nachweise an einem Ort. Für Cockpit, Kabine, Ground und Technik.</p></div></div>' +
     '<div class="lg-form"><div><p class="lg-eb">Interne Lernplattform</p><h2 id="lgh">Willkommen</h2><p class="mute" style="margin-top:8px">Melde dich mit deinem Firmenkonto an.</p></div>' +
     '<button class="ms" id="mslogin">' + MSLOGO + '<span>Mit Microsoft anmelden</span></button>' +

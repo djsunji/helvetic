@@ -80,7 +80,7 @@ var MOTIF = {
     return '<defs><clipPath id="' + id + '"><path d="M0-46 46 0H-46z"/></clipPath></defs><path d="M0-50 50 0 0 50-50 0z" fill="#fff" stroke="#14202e" stroke-width="3"/><g fill="#14202e" clip-path="url(#' + id + ')">' + st + '</g><text y="36" text-anchor="middle" font-size="20" font-weight="800" fill="#14202e" font-family="Plus Jakarta Sans,sans-serif">9</text><path d="M-6 40h12" stroke="#14202e" stroke-width="2"/>';
   },
   people: function (c) { return '<circle cx="-20" cy="-18" r="15" fill="#fff"/><path d="M-46 34c0-20 12-32 26-32s26 12 26 32z" fill="#fff"/><circle cx="22" cy="-10" r="13" fill="#fff" opacity=".75"/><path d="M0 38c0-17 10-28 22-28s24 11 24 28z" fill="#fff" opacity=".75"/><path d="M-37-18a17 17 0 0 1 34 0" fill="none" stroke="' + c + '" stroke-width="4"/><rect x="-41" y="-22" width="7" height="12" rx="3" fill="' + c + '"/>'; },
-  doc: function () { return '<rect x="-30" y="-46" width="62" height="82" rx="6" fill="#fff" opacity=".45" transform="rotate(8)"/><rect x="-36" y="-44" width="62" height="84" rx="6" fill="#fff"/><g stroke="#d4d4d4" stroke-width="4" stroke-linecap="round"><path d="M-24-28h38M-24-16h38M-24-4h30M-24 8h38M-24 20h26"/></g><rect x="-31" y="-9" width="4" height="22" rx="2" fill="#e5322d"/>'; },
+  doc: function () { return '<rect x="-30" y="-46" width="62" height="82" rx="6" fill="#fff" opacity=".45" transform="rotate(8)"/><rect x="-36" y="-44" width="62" height="84" rx="6" fill="#fff"/><g stroke="#d4d4d4" stroke-width="4" stroke-linecap="round"><path d="M-24-28h38M-24-16h38M-24-4h30M-24 8h38M-24 20h26"/></g><rect x="-31" y="-9" width="4" height="22" rx="2" fill="#E4032E"/>'; },
   battery: function (c) { return '<rect x="-40" y="-22" width="72" height="44" rx="9" fill="none" stroke="#fff" stroke-width="6"/><rect x="34" y="-9" width="8" height="18" rx="3" fill="#fff"/><path d="M-2-16-16 3h12l-4 15 16-21H-4z" fill="#fff"/>'; },
   horizon: function () {
     var id = uid('hz');
@@ -130,7 +130,7 @@ function planeTop(mode) {
   return P('eng', PT.engL, v ? '#98a2ad' : null) + P('eng', PT.engR, v ? '#98a2ad' : null) +
     P('wing', PT.wingL) + P('wing', PT.wingR) + P('hstab', PT.hL) + P('hstab', PT.hR) + P('fus', PT.fus, fusFill) +
     '<path d="M177 40 L183 40 L183 296 L177 296 Z" fill="#fff" opacity="' + (v ? .25 : .45) + '" pointer-events="none"/>' +
-    (z ? '<path class="z" data-z="vstab" d="' + PT.fin + '"/><path class="z" data-z="vstab" d="' + PT.finHit + '" style="fill:transparent;stroke:none"/>' : '<path d="' + PT.fin + '" fill="' + (v ? '#d52b1e' : 'var(--ps)') + '"/>') +
+    (z ? '<path class="z" data-z="vstab" d="' + PT.fin + '"/><path class="z" data-z="vstab" d="' + PT.finHit + '" style="fill:transparent;stroke:none"/>' : '<path d="' + PT.fin + '" fill="' + (v ? '#E4032E' : 'var(--ps)') + '"/>') +
     '<g fill="none" stroke="' + stroke + '" stroke-width="1" opacity=".75" pointer-events="none"><path d="M167 209 L133 209 L38 232"/><path d="M193 209 L227 209 L322 232"/><path d="M169 344 L135 347"/><path d="M191 344 L225 347"/></g>' +
     '<path d="M172 30 Q180 24 188 30 L186 35 Q180 32 174 35 Z" fill="#2b2f36" pointer-events="none"/>';
 }
@@ -196,12 +196,12 @@ function videoScene() {
 function seal() {
   var p = uid('sp');
   return '<svg class="seal" viewBox="0 0 130 130" aria-hidden="true"><defs><path id="' + p + '" d="M65 65 m-46 0 a46 46 0 1 1 92 0 a46 46 0 1 1 -92 0"/></defs>' +
-    '<circle cx="65" cy="65" r="62" fill="#d52b1e"/><circle cx="65" cy="65" r="56" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1"/>' +
+    '<circle cx="65" cy="65" r="62" fill="#E4032E"/><circle cx="65" cy="65" r="56" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1"/>' +
     '<text fill="#fff" font-size="10.5" font-weight="700" font-family="Plus Jakarta Sans,sans-serif" letter-spacing="2"><textPath href="#' + p + '">Crew Academy · Trainingsnachweis · 2026 ·</textPath></text>' +
-    '<circle cx="65" cy="65" r="30" fill="#fff"/><path d="M52 66l9 9 18-20" fill="none" stroke="#d52b1e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    '<circle cx="65" cy="65" r="30" fill="#fff"/><path d="M52 66l9 9 18-20" fill="none" stroke="#E4032E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
 
 /* Logo: Flugbahn zwischen zwei Punkten */
 function emblem() {
-  return '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#fff"/><path d="M9.5 27.5 Q19 9 30.5 13" fill="none" stroke="#d52b1e" stroke-width="4.2" stroke-linecap="round"/><circle cx="30.5" cy="13" r="3.8" fill="#d52b1e"/><circle cx="9.5" cy="27.5" r="3.8" fill="#d52b1e" fill-opacity=".45"/></svg>';
+  return '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#fff"/><path d="M9.5 27.5 Q19 9 30.5 13" fill="none" stroke="#E4032E" stroke-width="4.2" stroke-linecap="round"/><circle cx="30.5" cy="13" r="3.8" fill="#E4032E"/><circle cx="9.5" cy="27.5" r="3.8" fill="#E4032E" fill-opacity=".45"/></svg>';
 }
