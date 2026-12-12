@@ -3,49 +3,58 @@
 Klickbarer Prototyp einer internen Lernplattform für Cockpit, Kabine, Ground und Technik (Flotte Embraer E1 und E2).
 Die Plattform beantwortet zuerst eine Frage: **Was muss ich tun, und bis wann?**
 
-Online ansehen: <https://djsunji.github.io/helvetic/> (GitHub Pages, Branch `main`, Ordner `/`)
+Online ansehen: <https://djsunji.github.io/helvetic/> (passwortgeschützt)
 
 Alle Inhalte, Namen und Zahlen sind erfundene Beispiele. Die Anmeldung mit Microsoft (Entra ID, früher Azure AD) ist nur simuliert, es gibt noch kein Backend.
 
-## Starten
+## Passwortschutz
 
-Kein Build nötig. Im Ordner einen kleinen Webserver starten und im Browser öffnen:
+GitHub Pages kann selbst kein Passwort abfragen. Darum ist die Seite verschlüsselt: `index.html` enthält den ganzen Prototyp als verschlüsselten Text (AES-256-GCM, Schlüssel aus dem Passwort über PBKDF2-SHA-256 mit 600 000 Runden). Erst nach Eingabe des Passworts entschlüsselt der Browser den Inhalt.
+
+- Fotos, Logo und Passwort liegen **nicht** im Repository. Ohne Passwort ist von der internen Version nur verschlüsselter Text zu sehen.
+- „Auf diesem Gerät merken“ speichert den Schlüssel im Browser. Wird die Seite mit einem neuen Passwort gebaut, fragt sie wieder.
+- Der Quellcode in `_quelle/` ist neutral (ohne Fotos und Logo). Weil das Repository öffentlich ist, kann ihn jeder lesen; GitHub Pages veröffentlicht den Ordner aber nicht als Seite.
+
+## Interne Version bauen
+
+Node.js 18 oder neuer, keine weiteren Pakete:
 
 ```
+node werkzeug/intern-bauen.mjs --quelle _quelle --fotos PFAD/fotos --passwort-datei PFAD/passwort.txt --aus index.html
+```
+
+Im Ordner `fotos` (alles optional): `logo.svg` oder `logo.png`, `next.jpg` (Karte „Als Nächstes“), `walk.jpg` (Walkaround), `login.jpg` (Anmeldeseite) und `c-<kurs-id>.jpg` für das Titelbild eines Kurses, z. B. `c-winter.jpg`. Fotos vorher auf etwa 1600 px Breite verkleinern.
+
+## Neutrale Version lokal starten
+
+```
+cd _quelle
 python3 -m http.server 8000
 ```
 
-Dann <http://localhost:8000> aufrufen. Das 3D-Modell lädt three.js (r147) von einem CDN und braucht dafür Internet.
+Dann <http://localhost:8000> aufrufen.
 
 ## Was drin ist
 
 - **Start:** grosse Karte „Als Nächstes“ mit Fortschritt, danach fällige Trainings, Manuals, Gültigkeiten und eine Zeitleiste für die nächsten 12 Monate
 - **Trainings und Katalog:** zugewiesene Pflichttrainings nach Funktion, dazu alle freiwilligen Trainings
-- **Training-Player:** Lernvideo mit Kapiteln und Untertiteln (Vorspulen gesperrt), Folien aus PowerPoint, Übung „Kritische Flächen“ am 3D-Modell, Manual-Abschnitt mit Lesebestätigung, Abschlusstest und Nachweis
+- **Training-Player:** Lernvideo mit Kapiteln und Untertiteln (Vorspulen gesperrt), Folien aus PowerPoint, Übung „Kritische Flächen“, Manual-Abschnitt mit Lesebestätigung, Abschlusstest und Nachweis
 - **Manuals:** immer nur die gültige Revision, Änderungen am Rand markiert, Vergleich mit der Vorrevision, Lesebestätigung, offline auf dem iPad
-- **3D und Abläufe:** Ablauf Enteisung als Diagramm, Walkaround an der E195-E2 in 3D mit Winterhinweisen
+- **Abläufe:** Ablauf Enteisung als Diagramm, Walkaround E195-E2 mit 8 Prüfpunkten und Winterhinweisen
 - **Nachweise:** alle Trainings, Checks und Lizenzen mit Gültigkeit
 - **Verwaltung** (Training-Abteilung): Compliance-Übersicht nach Gruppe und Training, Inhalte und Regeln (Zielgruppen, Gültigkeit, Erinnerungen, Upload von Videos und PowerPoints)
 
-Design nach den Corporate-Design-Richtlinien der Airline: Rot #E4032E, Schwarz, Dunkelgrau #40494F, Hellgrau #848687 und Weiss, Schrift Sailec (sonst Arial), eckige Formen ohne Farbverläufe, rote Versal-Titel und Bild-Banner aus dem 3D-Modell. Auf dem Handy mit Tab-Leiste unten. Immer heller Hintergrund, auch wenn das Gerät auf dunkel eingestellt ist.
+Design: Entwurf 3 „Airline-App“ mit rotem Kopfband, Farbverlauf und Navigation oben, grosser Karte „Als Nächstes“, stark gerundeten Karten und der Schrift Figtree. Farben nach dem Corporate Design der Airline (Rot #E4032E, Grautöne #40494F und #848687). Auf dem Handy mit Tab-Leiste unten. Immer heller Hintergrund, auch wenn das Gerät auf dunkel eingestellt ist.
 
 ## Dateien
 
 | Datei | Inhalt |
 | --- | --- |
-| `index.html` | Seitengerüst |
-| `styles.css` | Gestaltung |
-| `data.js` | Beispieldaten (Trainings, Manuals, Person, Compliance) |
-| `art.js` | Icons und Illustrationen |
-| `app.js` | Logik: Seiten, Navigation, Player, Manual-Leser, Verwaltung |
-| `e2.html` | 3D-Modell der E195-E2, als iframe eingebunden |
-| `img/` | Bilder aus dem 3D-Modell für Startseite und Anmeldung |
-| `werkzeug/build_e2.py` | erzeugt `e2.html` aus dem Modell in [djsunji/3dshizzl](https://github.com/djsunji/3dshizzl) |
-
-## 3D-Modell neu erzeugen
-
-Das Modell stammt aus `djsunji/3dshizzl` (Ordner `e195-e2`). Für den Prototyp ohne ATPLReady-Logo, mit rotem Seitenleitwerk und weissem Schweizerkreuz, Fahrwerk ausgefahren, dazu eine kleine Schnittstelle (postMessage) für Walkaround und Übung.
-
-```
-python3 werkzeug/build_e2.py ../3dshizzl/e195-e2/index.html e2.html
-```
+| `index.html` | Passwort-Seite mit dem verschlüsselten Prototyp (wird gebaut, nicht von Hand ändern) |
+| `_quelle/index.html` | Seitengerüst |
+| `_quelle/styles.css` | Gestaltung |
+| `_quelle/data.js` | Beispieldaten (Trainings, Manuals, Person, Compliance) |
+| `_quelle/art.js` | Icons und Kursbilder |
+| `_quelle/brand.js` | Marke: neutral leer, die interne Version setzt Logo und Fotos ein |
+| `_quelle/app.js` | Logik: Seiten, Navigation, Player, Manual-Leser, Verwaltung |
+| `werkzeug/intern-bauen.mjs` | baut und verschlüsselt die interne Version |

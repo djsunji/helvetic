@@ -80,7 +80,7 @@ var MOTIF = {
     return '<defs><clipPath id="' + id + '"><path d="M0-46 46 0H-46z"/></clipPath></defs><path d="M0-50 50 0 0 50-50 0z" fill="#fff" stroke="#14202e" stroke-width="3"/><g fill="#14202e" clip-path="url(#' + id + ')">' + st + '</g><text y="36" text-anchor="middle" font-size="20" font-weight="800" fill="#14202e" font-family="Plus Jakarta Sans,sans-serif">9</text><path d="M-6 40h12" stroke="#14202e" stroke-width="2"/>';
   },
   people: function (c) { return '<circle cx="-20" cy="-18" r="15" fill="#fff"/><path d="M-46 34c0-20 12-32 26-32s26 12 26 32z" fill="#fff"/><circle cx="22" cy="-10" r="13" fill="#fff" opacity=".75"/><path d="M0 38c0-17 10-28 22-28s24 11 24 28z" fill="#fff" opacity=".75"/><path d="M-37-18a17 17 0 0 1 34 0" fill="none" stroke="' + c + '" stroke-width="4"/><rect x="-41" y="-22" width="7" height="12" rx="3" fill="' + c + '"/>'; },
-  doc: function () { return '<rect x="-30" y="-46" width="62" height="82" rx="6" fill="#fff" opacity=".45" transform="rotate(8)"/><rect x="-36" y="-44" width="62" height="84" rx="6" fill="#fff"/><g stroke="#d4d4d4" stroke-width="4" stroke-linecap="round"><path d="M-24-28h38M-24-16h38M-24-4h30M-24 8h38M-24 20h26"/></g><rect x="-31" y="-9" width="4" height="22" rx="2" fill="#E4032E"/>'; },
+  doc: function () { return '<rect x="-30" y="-46" width="62" height="82" rx="6" fill="#fff" opacity=".45" transform="rotate(8)"/><rect x="-36" y="-44" width="62" height="84" rx="6" fill="#fff"/><g stroke="#d4d4d4" stroke-width="4" stroke-linecap="round"><path d="M-24-28h38M-24-16h38M-24-4h30M-24 8h38M-24 20h26"/></g><rect x="-31" y="-9" width="4" height="22" rx="2" fill="#EA1C40"/>'; },
   battery: function (c) { return '<rect x="-40" y="-22" width="72" height="44" rx="9" fill="none" stroke="#fff" stroke-width="6"/><rect x="34" y="-9" width="8" height="18" rx="3" fill="#fff"/><path d="M-2-16-16 3h12l-4 15 16-21H-4z" fill="#fff"/>'; },
   horizon: function () {
     var id = uid('hz');
@@ -147,7 +147,7 @@ function heroArt() {
   for (var y = 70; y < 440; y += 80) grid += '<path d="M0 ' + y + ' Q600 ' + (y - 40) + ' 1200 ' + y + '"/>';
   for (var x = 80; x < 1200; x += 140) grid += '<path d="M' + x + ' 0 Q' + (x + 40) + ' 220 ' + x + ' 440"/>';
   return '<svg viewBox="0 0 1200 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>' +
-    '<linearGradient id="' + g + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8180f"/><stop offset="1" stop-color="#e03a2c"/></linearGradient>' +
+    '<linearGradient id="' + g + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A00222"/><stop offset="1" stop-color="#EA1C40"/></linearGradient>' +
     '<radialGradient id="' + r + '" cx=".72" cy=".55" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>' +
     '<rect width="1200" height="440" fill="url(#' + g + ')"/><rect width="1200" height="440" fill="url(#' + r + ')"/>' +
     '<g fill="none" stroke="#fff" stroke-opacity=".07">' + grid + '</g>' +

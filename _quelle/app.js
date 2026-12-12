@@ -77,8 +77,19 @@ function ring(pct) {
   return '<svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="' + r + '" fill="none" stroke="rgb(255 255 255/.2)" stroke-width="8"/><circle cx="42" cy="42" r="' + r + '" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + (L * pct / 100).toFixed(1) + ' ' + L.toFixed(1) + '" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle" fill="#fff" font-size="16" font-weight="800" font-family="Plus Jakarta Sans,sans-serif">' + pct + '%</text></svg>';
 }
 
+/* ---------- Marke (brand.js): neutral leer, die interne Version setzt Logo und Fotos ---------- */
+function photo(k) { return (window.BRAND && BRAND.photos && BRAND.photos[k]) || null; }
+function brandMark(sz) {
+  if (window.BRAND && BRAND.logo) return '<img src="' + BRAND.logo + '" alt="">';
+  return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="none" stroke="#E4032E" stroke-width="2.6" stroke-linecap="round"><path d="M5 16c4-7 9-10 14-10-3 2-5.5 5-6.5 10"/></svg>';
+}
+function brandApply() {
+  if (!(window.BRAND && BRAND.logo)) return;
+  document.querySelectorAll('.lm').forEach(function (l) { l.classList.add('wide'); l.innerHTML = brandMark(21); });
+}
+
 /* ---------- Ansichten ---------- */
-var STEP_S = { video: 'Video', slides: 'Folien', exercise: 'Übung in 3D', manual: 'Manual', test: 'Test' };
+var STEP_S = { video: 'Video', slides: 'Folien', exercise: 'Übung', manual: 'Manual', test: 'Test' };
 var VAL_S = { sep: 'SEP', fat: 'Fatigue', upset: 'UPRT', gdpr: 'Datenschutz', tech: 'Tech Refresher', 'Medical Class 1': 'Medical', 'LPC/OPC Simulator': 'LPC/OPC' };
 function dmy(str) { var p = str.split('.'); return new Date(+p[2], +p[1] - 1, +p[0]); }
 function home() {
@@ -100,10 +111,10 @@ function home() {
     var isW = feat.id === 'winter', fp = cProg(feat), dn = days(feat.due), L = 2 * Math.PI * 15.5;
     var left = Math.max(5, Math.round(feat.dur * (100 - fp) / 100 / 5) * 5);
     var steps = isW ? '<div class="steps3">' + STEPS.map(function (x, k) { var d = S.p.done[k], c = !d && k === pDone(); return '<span class="' + (d ? 'd' : c ? 'c' : '') + '">' + (d ? ic('check') : '') + STEP_S[x.k] + '</span>'; }).join('') + '</div>' : '';
-    nx = '<article class="next3"><div class="img">' + (isW ? '<img src="img/e2-side.jpg" alt="Embraer E195-E2 in der Seitenansicht">' : cv(feat)) +
+    nx = '<article class="next3"><div class="img">' + (isW && photo('next') ? '<img src="' + photo('next') + '" alt="">' : cv(feat)) +
       '<span class="chip3">' + ic('clock') + (dn < 0 ? 'Überfällig' : dn === 1 ? 'Noch 1 Tag' : 'Noch ' + dn + ' Tage') + '</span></div>' +
       '<div class="txt"><span class="k3">Als Nächstes · fällig am ' + feat.due.toLocaleDateString('de-CH', { day: 'numeric', month: 'long' }) + '</span><h2>' + feat.t + '</h2>' +
-      '<div class="prog3"><div class="ring3"><svg viewBox="0 0 36 36" aria-hidden="true"><defs><linearGradient id="rg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E4032E"/><stop offset="1" stop-color="#E4032E"/></linearGradient></defs><circle cx="18" cy="18" r="15.5" fill="none" stroke="#f1f1f4" stroke-width="4"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="url(#rg3)" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (L * fp / 100).toFixed(1) + ' ' + L.toFixed(1) + '"/></svg><b>' + fp + '%</b></div>' +
+      '<div class="prog3"><div class="ring3"><svg viewBox="0 0 36 36" aria-hidden="true"><defs><linearGradient id="rg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF7A8E"/><stop offset="1" stop-color="#C10226"/></linearGradient></defs><circle cx="18" cy="18" r="15.5" fill="none" stroke="#f1f1f4" stroke-width="4"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="url(#rg3)" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (L * fp / 100).toFixed(1) + ' ' + L.toFixed(1) + '"/></svg><b>' + fp + '%</b></div>' +
       '<div><b>' + (isW ? pDone() + ' von 5 Schritten' : fp + ' % erledigt') + '</b><p class="mute">Noch etwa ' + left + ' Minuten</p></div></div>' + steps +
       '<div class="acts3">' + (isW ? '<button class="btn p lg" data-play="winter">' : '<button class="btn p lg" data-course="' + feat.id + '">') + ic('play') + (fp ? ' Weitermachen' : ' Starten') + '</button><button class="btn s lg" data-course="' + feat.id + '">Details</button></div></div></article>';
   }
@@ -112,7 +123,7 @@ function home() {
   open.forEach(function (c) { if (c !== feat) later.push({ i: IC[c.motif] ? c.motif : 'cap', t: c.t, m: 'bis ' + fmt(c.due).slice(0, 6) + ' · ' + c.dur + ' Min.', n: days(c.due), a: 'data-course="' + c.id + '"' }); });
   later.sort(function (a, b) { return a.n - b.n; });
   var cards = later.slice(0, 4).map(function (x) { return '<button class="c3" ' + x.a + '><span class="ico">' + ic(x.i) + '</span><b>' + x.t + '</b><span class="m"><span>' + x.m + '</span><span class="chip3' + (x.n <= 30 ? ' r' : '') + '">' + x.n + ' Tage</span></span></button>'; }).join('');
-  var walk = '<button class="walk3" data-go="visual" data-vt="walk"><img src="img/e2-front.jpg" alt="3D-Modell der Embraer E195-E2 auf dem Vorfeld"><span class="t"><span><b>Walkaround E195-E2 in 3D</b><span>8 Prüfpunkte, mit Winterhinweisen</span></span><span class="go">' + ic('right') + '</span></span></button>';
+  var walk = '<button class="walk3' + (photo('walk') ? '' : ' na') + '" data-go="visual" data-vt="walk">' + (photo('walk') ? '<img src="' + photo('walk') + '" alt="">' : '<span class="w3a">' + ic('route') + '</span>') + '<span class="t"><span><b>Walkaround E195-E2</b><span>8 Prüfpunkte, mit Winterhinweisen</span></span><span class="go">' + ic('right') + '</span></span></button>';
   var man = '<div class="box3"><div class="sh3"><h3>Manuals</h3><button class="lnk3" data-go="manuals">Alle</button></div><div class="man3">' + MANUALS.map(function (m) {
     return '<button class="' + (m.ack ? '' : 'n') + '" data-open-man="' + m.id + '" data-sec="' + (m.ack ? m.toc[0].secs[0].no : '8.2.4') + '" aria-label="' + m.full + ', Revision ' + m.rev + (m.ack ? '' : ', neu') + '">' + m.n + '<span>Rev. ' + m.rev + '</span></button>';
   }).join('') + '</div></div>';
@@ -138,7 +149,7 @@ function timeline() {
   return '<div class="card tl"><div class="tlh"><span>Training</span><div class="mon">' + months + '</div><span style="text-align:right">Datum</span></div>' +
     items.map(function (x) {
       var n = days(x.d), p = Math.max(1.5, Math.min(100, n / span * 100));
-      var col = n <= 30 ? '#E4032E' : n <= 90 ? '#f08a1c' : x.open ? '#7a7a7a' : '#16a35a';
+      var col = n <= 30 ? '#EA1C40' : n <= 90 ? '#f08a1c' : x.open ? '#7a7a7a' : '#16a35a';
       return '<div class="tlr"><span class="nm">' + x.t + (x.src ? ' <span class="src">' + x.src + '</span>' : '') + '</span><div class="track"><i style="width:' + p.toFixed(1) + '%;background:' + col + ';opacity:.22"></i><b style="left:' + p.toFixed(1) + '%;background:' + col + '"></b></div><span class="dt">' + fmt(x.d) + '</span></div>';
     }).join('') + '</div>';
 }
@@ -172,7 +183,7 @@ function course() {
     : '<button class="btn p" style="width:100%" disabled>' + ic('play') + ' Training starten</button><p class="small mute" style="margin-top:10px">Im Prototyp ist nur „Winter Operations 2026/27“ vollständig befüllt. Dieses Training wäre gleich aufgebaut.</p>';
   return '<div class="ph"><div><button class="lnk" data-back>' + ic('back') + ' Zurück</button><h1>' + c.t + '</h1><p class="mute">' + c.sub + '</p></div></div>' +
     '<div class="cd"><div>' + cv(c, '<span class="tag">' + c.type + '</span>') +
-    '<h2 class="h-cd" style="margin-top:28px">Inhalt</h2><div class="steps">' + steps.map(function (s, i) {
+    '<h2 style="margin-top:28px">Inhalt</h2><div class="steps">' + steps.map(function (s, i) {
       var ok = c.id === 'winter' && S.p.done[i];
       return '<div class="stp"><span class="n">' + ic(ok ? 'check' : FMT_IC[s.k]) + '</span><span style="flex:1"><b>' + s.t + '</b>' + (s.d ? '<span class="small mute"> · ' + s.d + '</span>' : '') + '</span>' + (ok ? '<span class="chip c-grn">Erledigt</span>' : '') + '</div>';
     }).join('') + '</div></div>' +
@@ -215,13 +226,13 @@ function stVideo() {
 }
 
 var SLC = [
-  '<div style="display:grid;grid-template-columns:1.25fr 1fr;gap:1.6em;align-items:center;height:100%"><div><div class="kick">Recurrent Training · Cockpit und Ground</div><h3 style="font-size:2.9em;margin:.25em 0 .3em">Winter Operations 2026/27</h3><p style="color:#555;font-size:1.15em">Enteisung, Holdover-Zeit und Anti-Icing-Code</p><p style="margin-top:1.6em;font-size:.72em;color:#777">Crew Training · Version 2026-1 · Beispielinhalt</p></div><div style="aspect-ratio:1;background:linear-gradient(160deg,#a8180f,#e03a2c);border-radius:1em;display:grid;place-items:center"><svg viewBox="-60 -60 120 120" style="width:62%">' + MOTIF.snow() + '</svg></div></div>',
+  '<div style="display:grid;grid-template-columns:1.25fr 1fr;gap:1.6em;align-items:center;height:100%"><div><div class="kick">Recurrent Training · Cockpit und Ground</div><h3 style="font-size:2.9em;margin:.25em 0 .3em">Winter Operations 2026/27</h3><p style="color:#555;font-size:1.15em">Enteisung, Holdover-Zeit und Anti-Icing-Code</p><p style="margin-top:1.6em;font-size:.72em;color:#777">Crew Training · Version 2026-1 · Beispielinhalt</p></div><div style="aspect-ratio:1;background:linear-gradient(160deg,#A00222,#EA1C40);border-radius:1em;display:grid;place-items:center"><svg viewBox="-60 -60 120 120" style="width:62%">' + MOTIF.snow() + '</svg></div></div>',
   '<div class="kick">Grundlagen</div><h3>Wann muss enteist werden?</h3><div class="s3c"><div>' + ic('therm') + '<b>+3 °C oder kälter</b><p>Aussentemperatur am Boden, auch bei klarem Himmel.</p></div><div>' + ic('drop') + '<b>Sichtbare Feuchtigkeit</b><p>Niederschlag, Nebel, stehendes Wasser oder Schneematsch.</p></div><div>' + ic('snow') + '<b>Kontamination</b><p>Frost, Eis oder Schnee auf kritischen Flächen.</p></div></div><p style="font-size:.8em;color:#555;margin-top:auto">Details und Ausnahmen: OM-A 8.2.4.</p>',
   '<div class="kick">Fluids</div><h3>Die Fluid-Typen im Überblick</h3><div class="fl">' +
     [['Type I', '#f08a1c', 'Enteisung', 'erhitzt, entfernt Schnee und Eis', 18, 'kurz'], ['Type II', '#b9a878', 'Anti-Icing', 'verdickt, farblos bis hellgelb', 60, 'mittel'], ['Type III', '#d8b70f', 'Anti-Icing', 'für langsamere Flugzeuge', 42, 'mittel'], ['Type IV', '#1f9d55', 'Anti-Icing', 'verdickt, grün eingefärbt', 100, 'am längsten']]
       .map(function (f) { return '<span class="fsw" style="background:' + f[1] + '">' + f[0] + '</span><span><b>' + f[2] + '</b> · ' + f[3] + '</span><span><span class="hb"><i style="width:' + f[4] + '%"></i></span><small>Holdover-Zeit ' + f[5] + '</small></span>'; }).join('') +
     '</div><p style="font-size:.72em;color:#777;margin-top:auto">Balken schematisch. Massgebend sind die aktuellen Holdover-Tabellen.</p>',
-  '<div class="kick">Neu seit OM-A Revision 14</div><h3>Ab wann läuft die Holdover-Zeit?</h3><div class="hot"><div class="flag" style="left:30%">Holdover-Zeit beginnt</div><div class="seg2"><div style="width:30%;background:#f08a1c">Type I</div><div style="width:25%;background:#1f9d55">Type IV</div><div style="width:30%;background:#9a9a9a">Rollen</div><div style="width:15%;background:#1a1a1a">Start</div></div><div class="brace" style="margin-left:30%;width:70%"></div><div style="margin-left:30%;font-size:.8em;font-weight:700;color:#1a1a1a;margin-top:.35em">Der Start muss innerhalb der Holdover-Zeit liegen</div></div><p style="margin-top:auto;font-size:.95em"><b style="color:#E4032E">Nicht mehr</b> ab Ende der Anti-Icing-Anwendung, <b>sondern</b> ab Beginn der letzten Anwendung.</p>',
+  '<div class="kick">Neu seit OM-A Revision 14</div><h3>Ab wann läuft die Holdover-Zeit?</h3><div class="hot"><div class="flag" style="left:30%">Holdover-Zeit beginnt</div><div class="seg2"><div style="width:30%;background:#f08a1c">Type I</div><div style="width:25%;background:#1f9d55">Type IV</div><div style="width:30%;background:#9a9a9a">Rollen</div><div style="width:15%;background:#1a1a1a">Start</div></div><div class="brace" style="margin-left:30%;width:70%"></div><div style="margin-left:30%;font-size:.8em;font-weight:700;color:#1a1a1a;margin-top:.35em">Der Start muss innerhalb der Holdover-Zeit liegen</div></div><p style="margin-top:auto;font-size:.95em"><b style="color:#EA1C40">Nicht mehr</b> ab Ende der Anti-Icing-Anwendung, <b>sondern</b> ab Beginn der letzten Anwendung.</p>',
   '<div class="kick">Kommunikation</div><h3>Der Anti-Icing-Code</h3><div class="code"><div><small>Fluid-Typ</small>TYPE IV</div><div><small>Konzentration</small>100</div><div><small>Beginn letzte Anwendung</small>07:45</div><div><small>Kontrolle</small>COMPLETED</div></div><p style="margin-top:1.1em;color:#555">Gesprochen: „Type four, one hundred, zero seven four five, post de-icing check completed.“</p><p style="margin-top:auto;font-size:.85em">Das Cockpit bestätigt alle vier Angaben und vergleicht die Startzeit mit der Holdover-Tabelle.</p>',
   '<div class="kick">Zusammenfassung</div><h3>Das Wichtigste</h3><div class="take"><div><i>1</i><span>Bei +3 °C oder kälter und Feuchtigkeit immer auf Kontamination prüfen.</span></div><div><i>2</i><span>Holdover-Zeit ab Beginn der letzten Anwendung rechnen.</span></div><div><i>3</i><span>Anti-Icing-Code vollständig empfangen und bestätigen, sonst kein Start.</span></div></div>'
 ];
@@ -240,64 +251,35 @@ function exSide() {
   var P = S.p, f = ZONES.filter(function (z) { return P.found[z.id]; }).length, all = f === ZONES.length;
   return '<div class="exs-top"><b style="font-size:18px;white-space:nowrap">' + f + ' von ' + ZONES.length + ' gefunden</b><div class="bar"><i style="width:' + (f / ZONES.length * 100) + '%"></i></div>' +
     '<div class="exs-btn"><button class="btn s sm" id="exhint"' + (all ? ' disabled' : '') + '>' + ic('spark') + ' Tipp</button><button class="btn s sm" id="exreset">Neu beginnen</button></div></div>' +
-    '<ul class="zl">' + ZONES.map(function (z) { var ok = P.found[z.id]; return '<li class="' + (ok ? 'f' : '') + '"><span class="ck">' + (ok ? ic('check') : '') + '</span>' + (ok ? z.t : '<span class="mute">noch nicht gefunden</span>') + '</li>'; }).join('') + '</ul>';
+    '';
+}
+var EX_OPTS = ['wing', 'gear', 'hstab', 'door', 'vstab', 'win', 'fus', 'cargo', 'eng'];
+var EX_WRONG = { gear: 'Bugfahrwerk', door: 'Passagiertür', win: 'Kabinenfenster', cargo: 'Frachtraumtür' };
+function exTiles() {
+  var P = S.p, W = P.wrong || {};
+  return EX_OPTS.map(function (id) {
+    var z = ZONES.filter(function (x) { return x.id === id; })[0], t = z ? z.t : EX_WRONG[id];
+    var cls = P.found[id] ? 'f' : W[id] ? 'x' : P.hint === id ? 'h' : '';
+    return '<button class="' + cls + '" data-zone="' + id + '" aria-pressed="' + !!(P.found[id] || W[id]) + '"><span class="ck">' + (P.found[id] ? ic('check') : W[id] ? ic('x') : '') + '</span><span>' + t + '</span></button>';
+  }).join('');
+}
+function exPick(id) {
+  var P = S.p, z = ZONES.filter(function (x) { return x.id === id; })[0];
+  P.wrong = P.wrong || {};
+  if (!z) { P.wrong[id] = true; keepFocus(render); toast('Das gehört nicht zu den kritischen Flächen. Such weiter.', 'info'); return; }
+  if (P.found[id]) { toast('Schon gefunden: ' + z.t, 'info'); return; }
+  P.found[id] = true; if (P.hint === id) P.hint = null; keepFocus(render);
+  toast(exAll() ? 'Alle fünf kritischen Flächen gefunden' : 'Richtig: ' + z.t, 'check');
 }
 function exDone() { return exAll() ? '<div class="card" style="background:var(--grn-bg);border-color:transparent"><h3 style="color:var(--grn)">Alle kritischen Flächen gefunden</h3><p style="margin-top:6px">Das ist das Clean Aircraft Concept: kein Start mit Kontamination auf diesen Flächen.</p></div>' : ''; }
 function exNav() { return '<span></span>' + nextBtn('Weiter zum Manual', exAll()); }
 function stEx() {
-  return '<div class="card"><h2>Übung: Kritische Flächen</h2><p class="mute" style="margin-top:6px">Tippe im 3D-Modell auf alle Flächen, die vor dem Start frei von Schnee, Eis und Frost sein müssen. Gefundene Flächen werden grün.</p>' +
-    '<div class="ex3">' + e3d('ex', 'zones', '3D-Modell Embraer E195-E2, kritische Flächen antippen') + '<div id="exSide">' + exSide() + '</div></div></div>' +
+  return '<div class="card"><h2>Übung: Kritische Flächen</h2><p class="mute" style="margin-top:6px">Tippe alle Flächen an, die vor dem Start frei von Schnee, Eis und Frost sein müssen. Richtige Antworten werden grün.</p>' +
+    '<div class="ex3"><div id="exSide">' + exSide() + '</div><div class="ext" id="exTiles">' + exTiles() + '</div></div></div>' +
     '<div id="exDone" style="display:contents">' + exDone() + '</div>' +
     '<div class="pnav" id="exNav">' + exNav() + '</div>';
 }
 
-/* ---------- 3D-Modell E195-E2 (eigene Seite e2.html im iframe) ---------- */
-function e3d(id, mode, label) {
-  return '<div class="e3d" id="e3d-' + id + '"><iframe src="e2.html#' + mode + '" title="' + label + '"></iframe>' +
-    '<span class="e3d-tip">' + ic('hand') + '<span class="tf">Ziehen dreht, Mausrad zoomt</span><span class="tc">Ziehen dreht, zwei Finger zoomen</span></span>' +
-    '<button class="e3d-home" id="e3dhome" aria-label="Startansicht" title="Startansicht">' + ic('home') + '</button>' +
-    '<div class="e3d-load"><span class="e3d-sp"></span><span class="e3d-lt">3D-Modell wird geladen …</span></div></div>';
-}
-function post3d(m) {
-  var f = $('#view .e3d iframe');
-  if (!f || !f.contentWindow) return;
-  m.e2 = 1; m.from = 'app';
-  f.contentWindow.postMessage(m, '*');
-}
-var shownWk = 0;
-function upd3dView() {
-  var box = $('#view .e3d'), ready = box && box.classList.contains('ready');
-  if (S.route === 'visual') {
-    $('#wkHead').innerHTML = wkHead(); $('#wkBar i').style.width = wkPct() + '%'; $('#wkDet').innerHTML = wkDet();
-    var ch = S.vis.wk !== shownWk;
-    if (ready) { post3d({ cmd: 'walk', id: S.vis.wk, ok: S.vis.ok, fly: ch }); shownWk = S.vis.wk; } else if (ch) S.vis.jump = true;
-  } else if (S.route === 'player') {
-    $('.ptop').outerHTML = pHead(); $('#view .pst').outerHTML = pNav();
-    $('#exSide').innerHTML = exSide(); $('#exDone').innerHTML = exDone(); $('#exNav').innerHTML = exNav();
-    if (ready) post3d({ cmd: 'found', found: S.p.found });
-  }
-}
-window.addEventListener('message', function (e) {
-  var m = e.data, f = $('#view .e3d iframe');
-  if (!m || m.e2 !== 1 || m.from || !f || e.source !== f.contentWindow) return;
-  var box = f.parentNode;
-  if (m.ev === 'ready') {
-    box.classList.add('ready');
-    if (S.route === 'visual') { post3d({ cmd: 'walk', id: S.vis.wk, ok: S.vis.ok, fly: !!S.vis.jump }); shownWk = S.vis.wk; S.vis.jump = false; }
-    else post3d({ cmd: 'found', found: S.p.found });
-  } else if (m.ev === 'error') {
-    box.classList.add('err');
-    box.querySelector('.e3d-lt').textContent = 'Das 3D-Modell kann in diesem Browser nicht angezeigt werden.';
-  } else if (m.ev === 'hs' && S.route === 'visual') {
-    shownWk = m.id; S.vis.wk = m.id; render();
-  } else if (m.ev === 'zone' && S.route === 'player' && S.p.step === 2) {
-    var z = ZONES.filter(function (x) { return x.id === m.zone; })[0];
-    if (!z) { toast('Das gehört nicht zu den kritischen Flächen. Such weiter.', 'info'); return; }
-    if (S.p.found[z.id]) { toast('Schon gefunden: ' + z.t, 'info'); return; }
-    S.p.found[z.id] = true; render();
-    toast(exAll() ? 'Alle fünf kritischen Flächen gefunden' : 'Richtig: ' + z.t, 'check');
-  }
-});
 
 function secHtml(s, m, diff) {
   var ps = s.p.map(function (p) {
@@ -387,7 +369,7 @@ var FLOW_SEQ = ['a', 'b', 'c1', 'd', 'e', 'f', 'g'];
 function flowNode(id) { var r = null; FLOW.forEach(function (x) { (x.split || [x]).forEach(function (y) { if (y.id === id) r = y; }); }); return r; }
 function visual() {
   var V = S.vis;
-  return '<div class="ph"><div><h1>3D und Abläufe</h1><p class="mute">Abläufe und Flugzeug interaktiv, jeweils verknüpft mit Manual und Training.</p></div>' +
+  return '<div class="ph"><div><h1>Abläufe</h1><p class="mute">Abläufe und Walkaround Schritt für Schritt, jeweils verknüpft mit Manual und Training.</p></div>' +
     '<div class="seg"><button data-vt="flow" class="' + (V.tab === 'flow' ? 'on' : '') + '">' + ic('route') + ' Ablauf Enteisung</button><button data-vt="walk" class="' + (V.tab === 'walk' ? 'on' : '') + '">' + ic('plane') + ' Walkaround E195-E2</button></div></div>' +
     (V.tab === 'flow' ? flowView() : walkView());
 }
@@ -413,17 +395,22 @@ function wkHead() {
   return '<b>' + nok + ' von ' + WALK.length + ' Punkten geprüft</b><div class="swr"><button class="sw' + (V.winter ? ' on' : '') + '" id="wwin" aria-label="Winterhinweise anzeigen" aria-pressed="' + V.winter + '"></button> Winterhinweise</div>';
 }
 function wkDet() {
-  var V = S.vis, w = WALK.filter(function (x) { return x.id === V.wk; })[0];
-  return '<span class="small mute">Prüfpunkt ' + w.id + ' von ' + WALK.length + '</span><h2 style="margin-top:4px">' + w.t + '</h2><p>' + w.d + '</p>' + (V.winter ? '<div class="winter">' + ic('snow') + '<span>' + w.w + '</span></div>' : '') +
+  var V = S.vis, w = WALK.filter(function (x) { return x.id === V.wk; })[0], i = WALK.indexOf(w), n = WALK.length;
+  return (photo('walk') ? '<div class="wkph"><img src="' + photo('walk') + '" alt=""></div>' : '') +
+    '<div class="wkno"><span class="n">' + w.id + '</span><span class="small mute">Prüfpunkt ' + w.id + ' von ' + n + (V.ok[w.id] ? ' · geprüft' : '') + '</span></div><h2 style="margin-top:12px">' + w.t + '</h2><p>' + w.d + '</p>' +
+    (V.winter ? '<div class="winter">' + ic('snow') + '<span>' + w.w + '</span></div>' : '') +
     '<div class="acts"><button class="btn p" id="wok">' + ic('check') + (V.ok[w.id] ? ' Geprüft, weiter' : ' Als geprüft markieren') + '</button><button class="btn s" data-open-man="omb" data-sec="2.6">' + ic('book') + ' OM-B 2.6</button></div>' +
-    '<ul class="wl">' + WALK.map(function (x) { return '<li><button data-wk="' + x.id + '" class="' + (V.ok[x.id] ? 'ok ' : '') + (V.wk === x.id ? 'on' : '') + '"><span class="k">' + x.id + '</span>' + x.t + (V.ok[x.id] ? ' <span class="chip c-grn n" style="margin-left:auto">geprüft</span>' : '') + '</button></li>'; }).join('') + '</ul>';
+    '<div class="wknav"><button class="btn s sm" data-wk="' + WALK[(i + n - 1) % n].id + '" aria-label="Vorheriger Prüfpunkt">' + ic('left') + ' Zurück</button><button class="btn s sm" data-wk="' + WALK[(i + 1) % n].id + '" aria-label="Nächster Prüfpunkt">Nächster Punkt ' + ic('right') + '</button></div>';
+}
+function wkList() {
+  var V = S.vis;
+  return '<ul class="wl">' + WALK.map(function (x) { return '<li><button data-wk="' + x.id + '" class="' + (V.ok[x.id] ? 'ok ' : '') + (V.wk === x.id ? 'on' : '') + '"><span class="k">' + x.id + '</span>' + x.t + (V.ok[x.id] ? ' <span class="chip c-grn n" style="margin-left:auto">geprüft</span>' : '') + '</button></li>'; }).join('') + '</ul>';
 }
 function walkView() {
-  return '<div class="vgrid v3d"><div class="card"><div id="wkHead" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">' + wkHead() + '</div>' +
-    '<div class="bar" id="wkBar" style="margin:10px 0 14px"><i style="width:' + wkPct() + '%"></i></div>' +
-    e3d('walk', 'walk', '3D-Modell Embraer E195-E2 mit den Walkaround-Prüfpunkten') +
-    '<p class="small mute" style="margin-top:10px">Nummer im Modell oder in der Liste antippen: Die Kamera fliegt zum Prüfpunkt.</p></div>' +
-    '<div class="card det" id="wkDet">' + wkDet() + '</div></div>';
+  return '<div class="vgrid wk2"><div class="card det" id="wkDet">' + wkDet() + '</div>' +
+    '<div class="card"><div id="wkHead" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">' + wkHead() + '</div>' +
+    '<div class="bar" id="wkBar" style="margin:10px 0 14px"><i style="width:' + wkPct() + '%"></i></div>' + wkList() +
+    '<p class="small mute" style="margin-top:12px">Reihenfolge wie im Rundgang ums Flugzeug. Fotos der Prüfpunkte liefert die Training-Abteilung.</p></div></div>';
 }
 
 /* ---------- Nachweise ---------- */
@@ -564,7 +551,7 @@ function addUploads(files) {
 /* ---------- Anmeldung (Microsoft Entra ID, im Prototyp simuliert) ---------- */
 var MSLOGO = '<svg viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>';
 function loginHtml() {
-  return '<div class="lg-art"><img class="lg-img" src="img/e2-tail.jpg" alt=""><div class="lg-brand"><span class="lm"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E4032E" stroke-width="2.6" stroke-linecap="round"><path d="M5 16c4-7 9-10 14-10-3 2-5.5 5-6.5 10"/></svg></span><span>Crew Academy</span></div>' +
+  return '<div class="lg-art' + (photo('login') ? '' : ' na') + '">' + (photo('login') ? '<img class="lg-img" src="' + photo('login') + '" alt="">' : '') + '<div class="lg-brand"><span class="lm' + (window.BRAND && BRAND.logo ? ' wide' : '') + '">' + brandMark(22) + '</span><span>Crew Academy</span></div>' +
     '<div><h1>Was muss ich tun, und bis wann?</h1><p>Trainings, Manuals und Nachweise an einem Ort. Für Cockpit, Kabine, Ground und Technik.</p></div></div>' +
     '<div class="lg-form"><div><p class="lg-eb">Interne Lernplattform</p><h2 id="lgh">Willkommen</h2><p class="mute" style="margin-top:8px">Melde dich mit deinem Firmenkonto an.</p></div>' +
     '<button class="ms" id="mslogin">' + MSLOGO + '<span>Mit Microsoft anmelden</span></button>' +
@@ -592,7 +579,7 @@ function doLogout() {
 }
 
 /* ---------- Sidebar, Suche, Benachrichtigungen ---------- */
-var NAV_L = [['home', 'home', 'Start'], ['trainings', 'cap', 'Trainings'], ['catalog', 'grid', 'Katalog'], ['manuals', 'book', 'Manuals'], ['visual', 'cube', '3D und Abläufe'], ['records', 'award', 'Nachweise']];
+var NAV_L = [['home', 'home', 'Start'], ['trainings', 'cap', 'Trainings'], ['catalog', 'grid', 'Katalog'], ['manuals', 'book', 'Manuals'], ['visual', 'route', 'Abläufe'], ['records', 'award', 'Nachweise']];
 var NAV_A = [['compliance', 'chart', 'Compliance'], ['content', 'sliders', 'Inhalte und Regeln']];
 function side() {
   var act = { course: 'trainings', player: 'trainings' }[S.route] || S.route;
@@ -601,7 +588,7 @@ function side() {
   var a = function (x, icon) { return '<a href="#' + x[0] + '"' + cur(x) + '>' + (icon ? ic(x[1]) : '') + '<span>' + x[2] + '</span>' + (cnt[x[0]] ? '<span class="cnt">' + cnt[x[0]] + '</span>' : '') + '</a>'; };
   var adm = act === 'compliance' || act === 'content';
   $('#tnav').innerHTML = NAV_L.map(function (x) { return a(x); }).join('') + '<span class="tadm"><span class="tsep" aria-hidden="true"></span><a href="#compliance"' + (adm ? ' class="on" aria-current="page"' : '') + '><span>Verwaltung</span></a></span>';
-  $('#tabbar').innerHTML = [['home', 'home', 'Start'], ['trainings', 'cap', 'Trainings'], ['manuals', 'book', 'Manuals'], ['visual', 'cube', '3D']].map(function (x) { return a(x, true); }).join('') +
+  $('#tabbar').innerHTML = [['home', 'home', 'Start'], ['trainings', 'cap', 'Trainings'], ['manuals', 'book', 'Manuals'], ['visual', 'route', 'Abläufe']].map(function (x) { return a(x, true); }).join('') +
     '<button id="menub2" aria-label="Mehr: Profil und weitere Seiten" aria-controls="side">' + ic('menu') + '<span>Mehr</span></button>';
   var off = MANUALS.filter(function (m) { return m.offline; }).map(function (m) { return m.n; });
   $('#side').innerHTML = '<div class="mh"><span class="av">' + ME.name[0] + '</span><span><b>' + ME.name + '</b><small>' + ME.role + ' · ' + ME.base + '</small></span></div>' +
@@ -737,7 +724,7 @@ function bandHead() {
 }
 function viewKey() { return S.route + '|' + (S.route === 'visual' ? S.vis.tab : S.route === 'player' ? S.p.step : ''); }
 function keepFocus(fn) {
-  var a = document.activeElement, sel = a && a !== document.body && a.closest && a.closest('#view') ? (a.id ? '#' + a.id : a.getAttribute('data-wk') ? '[data-wk="' + a.getAttribute('data-wk') + '"]' : '') : '';
+  var a = document.activeElement, sel = a && a !== document.body && a.closest && a.closest('#view') ? (a.id ? '#' + a.id : a.getAttribute('data-wk') ? '[data-wk="' + a.getAttribute('data-wk') + '"]' : a.getAttribute('data-zone') ? '[data-zone="' + a.getAttribute('data-zone') + '"]' : '') : '';
   fn();
   if (sel) { var n = $('#view ' + sel); if (n && n !== document.activeElement) n.focus({ preventScroll: true }); }
 }
@@ -746,8 +733,7 @@ function render() {
   if (S.vis.auto && !(S.route === 'visual' && S.vis.tab === 'flow')) stopAuto();
   side();
   var key = viewKey();
-  if (key === lastView && $('#view .e3d iframe')) { keepFocus(upd3dView); return; }
-  lastView = key; shownWk = 0;
+  lastView = key;
   $('#view').innerHTML = (VIEWS[S.route] || home)();
   bandHead();
   if (S.route === 'player' && S.p.step === 0) { vDraw(); if (S.p.playing) vPlay(true); }
@@ -799,7 +785,7 @@ document.addEventListener('click', function (e) {
   if ((b = t.closest('[data-course]'))) { S.course = b.getAttribute('data-course'); go('course'); return; }
   if ((b = t.closest('[data-open-man]'))) { openManual(b.getAttribute('data-open-man'), b.getAttribute('data-sec')); closePops(); return; }
   if ((b = t.closest('[data-vnode]'))) { S.vis.tab = 'flow'; S.vis.node = b.getAttribute('data-vnode'); go('visual'); return; }
-  if ((b = t.closest('[data-vwk]'))) { S.vis.tab = 'walk'; S.vis.wk = +b.getAttribute('data-vwk'); S.vis.jump = true; go('visual'); return; }
+  if ((b = t.closest('[data-vwk]'))) { S.vis.tab = 'walk'; S.vis.wk = +b.getAttribute('data-vwk'); go('visual'); return; }
   if ((b = t.closest('[data-step]'))) { if (b.disabled) return; S.p.step = +b.getAttribute('data-step'); render(); window.scrollTo(0, 0); return; }
   if ((b = t.closest('[data-next]'))) { if (b.disabled) return; S.p.done[S.p.step] = true; S.p.step++; if (S.p.step === 1) S.p.seen[0] = true; render(); window.scrollTo(0, 0); return; }
   if ((b = t.closest('[data-ch]'))) { if (b.disabled) return; vSeek(VIDEO.chapters[+b.getAttribute('data-ch')].at + .01); return; }
@@ -818,6 +804,7 @@ document.addEventListener('click', function (e) {
     if (S.p.done[0] || at <= S.p.max) S.p.t = at + .01; else toast('Dieses Kapitel ist nach dem ersten Ansehen frei. Das Video startet am Anfang.', 'lock');
     go('player'); return;
   }
+  if ((b = t.closest('[data-zone]'))) { exPick(b.getAttribute('data-zone')); return; }
   if ((b = t.closest('[data-wk]'))) { S.vis.wk = +b.getAttribute('data-wk'); render(); return; }
   if ((b = t.closest('[data-tab]'))) { S.trTab = b.getAttribute('data-tab'); render(); return; }
   if ((b = t.closest('[data-cg]'))) { S.cat.g = b.getAttribute('data-cg'); render(); return; }
@@ -847,9 +834,8 @@ document.addEventListener('click', function (e) {
     case 'sprev': case 'snext': P.slide = Math.max(0, Math.min(SLC.length - 1, P.slide + (b.id === 'snext' ? 1 : -1))); P.seen[P.slide] = true; render(); break;
     case 'snotes': P.notes = !P.notes; render(); break;
     case 'sfs': try { var bs = $('#bigsl'); var pr3 = bs.requestFullscreen ? bs.requestFullscreen() : null; if (pr3 && pr3.catch) pr3.catch(function () { toast('Vollbild ist in dieser Vorschau nicht verfügbar', 'info'); }); } catch (x) { toast('Vollbild ist in dieser Vorschau nicht verfügbar', 'info'); } break;
-    case 'exhint': var rest = ZONES.filter(function (z) { return !P.found[z.id]; })[0]; if (rest) { post3d({ cmd: 'home' }); post3d({ cmd: 'hint', zone: rest.id }); } break;
-    case 'e3dhome': post3d({ cmd: 'home' }); break;
-    case 'exreset': P.found = {}; P.done[2] = false; render(); break;
+    case 'exhint': var rest = ZONES.filter(function (z) { return !P.found[z.id]; })[0]; if (rest) { P.hint = rest.id; keepFocus(render); } break;
+    case 'exreset': P.found = {}; P.wrong = {}; P.hint = null; P.done[2] = false; keepFocus(render); break;
     case 'qsub':
       if (Object.keys(P.ans).length < QUIZ.length) { toast('Bitte alle Fragen beantworten', 'info'); break; }
       P.score = QUIZ.filter(function (q, i) { return P.ans[i] === q.a; }).length; P.sub = true;
@@ -934,5 +920,6 @@ $('#scrim').addEventListener('click', function () { menuOpen(false); });
 $$('[data-ic]').forEach(function (el) { el.outerHTML = ic(el.getAttribute('data-ic')); });
 window.addEventListener('hashchange', fromHash);
 if (!S.authed) showLogin();
+brandApply();
 fromHash();
 })();

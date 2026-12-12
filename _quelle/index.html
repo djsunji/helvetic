@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light only">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crew Academy Prototyp</title>
+<meta name="claude:search" content="Klickbarer Prototyp einer internen Lernplattform für Airline-Personal im Stil einer Airline-App: rotes Kopfband mit Farbverlauf und Navigation oben, auf dem Handy Tab-Leiste unten, Schrift Figtree, stark gerundete Karten. Startseite mit grosser Karte „Als Nächstes“, danach fälligen Trainings, Manuals, Gültigkeiten und Zeitleiste. Simulierte Anmeldung über Microsoft (Entra ID, früher Azure AD), animiertes Lernvideo zur Enteisung mit Kapiteln und Untertiteln, aus PowerPoint erzeugte Folien, Übung zu den kritischen Flächen, Walkaround mit Prüfpunkten, Test und Zertifikat, Manual-Leser mit Revisionsvergleich, Ablaufdiagramm, Nachweise, Compliance-Übersicht und Inhaltsverwaltung für die Training-Abteilung. Farben nach Corporate Design (Rot #E4032E). Fiktive Beispieldaten.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="app5">
+  <header class="band" id="band">
+    <div class="deco" aria-hidden="true"></div>
+    <div class="wrap5 tbar">
+      <a class="logo5" href="#home" aria-label="Crew Academy, zur Startseite"><span class="lm"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#E4032E" stroke-width="2.6" stroke-linecap="round"><path d="M5 16c4-7 9-10 14-10-3 2-5.5 5-6.5 10"/></svg></span><span>Crew Academy</span></a>
+      <nav class="tnav" id="tnav" aria-label="Hauptnavigation"></nav>
+      <div class="tb5">
+        <button class="cb" id="sbtn" aria-label="Suchen" aria-expanded="false" aria-controls="sbar"><span data-ic="search"></span></button>
+        <div style="position:relative" id="bellw">
+          <button class="cb" id="bell" aria-label="Benachrichtigungen"><span data-ic="bell"></span><span class="dot"></span></button>
+          <div class="pop hide" id="notif"></div>
+        </div>
+        <button class="avb" id="menub" aria-label="Profil und Menü" aria-expanded="false" aria-controls="side">D</button>
+      </div>
+    </div>
+    <div class="wrap5 sbar" id="sbar">
+      <div class="search" id="tsearch">
+        <span data-ic="search"></span>
+        <input id="tq" type="search" placeholder="Suchen: Trainings, Manuals, Abläufe" autocomplete="off" aria-label="Alles durchsuchen">
+        <span class="kbd">Ctrl K</span>
+        <div class="sres hide" id="tres"></div>
+      </div>
+    </div>
+    <div class="wrap5 bandin" id="bandin"></div>
+  </header>
+  <main class="wrap5 view" id="view"><p>Crew Academy wird geladen …</p></main>
+</div>
+<nav class="tabbar" id="tabbar" aria-label="Navigation"></nav>
+<div class="scrim" id="scrim"></div>
+<aside class="menu5" id="side" aria-label="Profil und Menü"></aside>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script src="brand.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
