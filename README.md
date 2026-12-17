@@ -36,15 +36,14 @@ Dann <http://localhost:8000> aufrufen.
 
 ## Was drin ist
 
-- **Start:** grosse Karte „Als Nächstes“ mit Fortschritt, danach fällige Trainings, Manuals, Gültigkeiten und eine Zeitleiste für die nächsten 12 Monate
+- **Start:** grosse Karte „Als Nächstes“ mit Fortschritt, danach fällige Trainings, Gültigkeiten und eine Zeitleiste für die nächsten 12 Monate
 - **Trainings und Katalog:** zugewiesene Pflichttrainings nach Funktion, dazu alle freiwilligen Trainings
 - **Training-Player:** Lernvideo mit Kapiteln und Untertiteln (Vorspulen gesperrt), Folien aus PowerPoint, Übung „Kritische Flächen“, Manual-Abschnitt mit Lesebestätigung, Abschlusstest und Nachweis
-- **Manuals:** immer nur die gültige Revision, Änderungen am Rand markiert, Vergleich mit der Vorrevision, Lesebestätigung, offline auf dem iPad
 - **Abläufe:** Ablauf Enteisung als Diagramm, Walkaround E195-E2 mit 8 Prüfpunkten und Winterhinweisen
 - **Nachweise:** alle Trainings, Checks und Lizenzen mit Gültigkeit
 - **Verwaltung** (Training-Abteilung): Compliance-Übersicht nach Gruppe und Training, Inhalte und Regeln (Zielgruppen, Gültigkeit, Erinnerungen, Upload von Videos und PowerPoints)
 
-Design: Entwurf 3 „Airline-App“ mit Kopfband (Foto oder dunkles Anthrazit) und Navigation oben, grosser Karte „Als Nächstes“, stark gerundeten Karten und der Schrift Figtree. Farben nach dem Corporate Design der Airline: Rot #E4032E nur als Akzent, Grautöne #40494F und #848687. Auf dem Handy mit Tab-Leiste unten. Immer heller Hintergrund, auch wenn das Gerät auf dunkel eingestellt ist.
+Design: Apple „Liquid Glass“ auf Basis von Entwurf 3. Karten, Navigation, Knöpfe und Tab-Leiste sind echtes Glas: Unschärfe plus Lichtbrechung an den Rändern (SVG-Displacement, `_quelle/glass.js`). Die Lichtbrechung läuft in Chrome und Edge, Safari und Firefox zeigen dasselbe Glas ohne Brechung. Fokus nur auf E-Learnings (Start, Trainings, Katalog, Nachweise), keine Manuals oder Lesebestätigungen. Rot #E4032E nur als Akzent, Schrift Figtree, immer heller Grundton.
 
 ## Dateien
 
@@ -56,5 +55,6 @@ Design: Entwurf 3 „Airline-App“ mit Kopfband (Foto oder dunkles Anthrazit) u
 | `_quelle/data.js` | Beispieldaten (Trainings, Manuals, Person, Compliance) |
 | `_quelle/art.js` | Icons und Kursbilder |
 | `_quelle/brand.js` | Marke: neutral leer, die interne Version setzt Logo und Fotos ein |
-| `_quelle/app.js` | Logik: Seiten, Navigation, Player, Manual-Leser, Verwaltung |
+| `_quelle/app.js` | Logik: Seiten, Navigation, Player, Verwaltung |
+| `_quelle/glass.js` | Glas-Effekt: Lichtbrechung pro Element (Chrome/Edge) |
 | `werkzeug/intern-bauen.mjs` | baut und verschlüsselt die interne Version |

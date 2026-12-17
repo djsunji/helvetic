@@ -80,7 +80,7 @@ function ring(pct) {
 }
 
 /* ---------- Marke (brand.js): neutral leer, die interne Version setzt Logo und Fotos ---------- */
-var PH_ALIAS = { 'c-tech': 'walk', 'c-diff': 'rumpf' };
+var PH_ALIAS = { 'c-tech': 'walk', 'c-diff': 'rumpf', bg: 'login' };
 function photo(k) { var P = window.BRAND && BRAND.photos; return (P && (P[k] || (PH_ALIAS[k] && P[PH_ALIAS[k]]))) || null; }
 /* Icon: Seitenleitwerk. Neutral mit weissen Streifen; die interne Version bringt icon.svg (mit Schweizerkreuz) und icon-32/-180.png mit */
 var FIN_D = 'M13 55 L35 9.5 Q35.6 8.5 36.8 8.5 L49.6 8.5 Q51.3 8.5 51 10.2 L44.6 55 Z', MK_N = 0;
@@ -96,6 +96,7 @@ function brandMark(sz) {
 function setFav(id, u) { var l = document.getElementById(id); if (l && u) l.href = u; }
 function brandApply() {
   if (photo('band')) { document.documentElement.classList.add('bph'); document.documentElement.style.setProperty('--band-img', 'url("' + photo('band') + '")'); }
+  if (photo('bg')) document.documentElement.style.setProperty('--page-photo', 'url("' + photo('bg') + '")');
   if (photo('icon') && !(window.BRAND && BRAND.logo)) {
     document.querySelectorAll('.lm').forEach(function (l) { l.innerHTML = brandMark(24); });
     setFav('fav-svg', photo('icon')); setFav('fav-png', photo('icon-32')); setFav('fav-apple', photo('icon-180'));
@@ -113,7 +114,7 @@ function ringSvg(p) {
   return '<svg viewBox="0 0 36 36" aria-hidden="true"><defs><linearGradient id="rg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EA1C40"/><stop offset="1" stop-color="#C10226"/></linearGradient></defs><circle cx="18" cy="18" r="15.5" fill="none" stroke="#f1f1f4" stroke-width="4"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="url(#rg3)" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (L * p / 100).toFixed(1) + ' ' + L.toFixed(1) + '"/></svg><b>' + p + '%</b>';
 }
 function homeLead() {
-  var w = C('winter'), oma = M('oma'), acked = 412 + (oma.ack ? 1 : 0), own = openC();
+  var w = C('winter'), own = openC();
   var nq = QOPEN.filter(function (q, i) { return !S.qa.done[i]; }).length, od7 = OVERDUE.filter(function (o) { return o.d > 7; }).length;
   var tot = 0, dn = 0; WINTER_ST.forEach(function (x) { tot += x.n; dn += x.d; });
   var pct = Math.round(dn / tot * 100), rest = tot - dn, wd = days(D(2026, 12, 20));
@@ -132,7 +133,7 @@ function homeLead() {
     { i: 'alert', t: OVERDUE.length + ' Personen überfällig', m: od7 + ' davon seit mehr als 7 Tagen', ch: 'Heute', r: true, a: 'data-go="compliance"' },
     { i: 'mail', t: nq + (nq === 1 ? ' offene Frage' : ' offene Fragen'), m: 'an die Training-Abteilung', ch: nq ? 'Neu' : 'Erledigt', r: nq > 0, a: 'data-go="content"' },
     { i: 'star', t: 'Dangerous Goods: ' + FEEDBACK.dg.avg.toFixed(1).replace('.', ',') + ' Sterne', m: 'Kommentare zu den Folien', ch: 'Prüfen', r: false, a: 'data-go="content" data-ed="dg"' },
-    { i: 'book', t: 'OM-A Rev. ' + oma.rev + ' bestätigt', m: acked + ' von 600 · bis ' + oma.ackBy.slice(0, 6), ch: days(dmy(oma.ackBy)) + ' Tage', r: true, a: 'data-go="compliance"' }
+    { i: 'cap', t: 'CRM Refresher 2027', m: 'startet am 01.01. für 242 Personen', ch: 'Neu', r: false, a: 'data-go="content" data-ed="crm"' }
   ];
   var cards = todo.map(function (x) { return '<button class="c3" ' + x.a + '><span class="ico">' + ic(x.i) + '</span><b>' + x.t + '</b><span class="m"><span>' + x.m + '</span><span class="chip3' + (x.r ? ' r' : '') + '">' + x.ch + '</span></span></button>'; }).join('');
   var grp = GROUPS.map(function (g) { var v = HEAT[g.n].filter(function (x) { return x !== null; }); return { n: g.n, p: g.p, a: Math.round(v.reduce(function (a, b) { return a + b; }, 0) / v.length) }; });
@@ -153,10 +154,9 @@ function homeLead() {
 }
 function home() {
   if (S.role === 'leitung') return homeLead();
-  var open = openC(), w = C('winter'), oma = M('oma');
+  var open = openC(), w = C('winter');
   var feat = w.mine && !w.until ? w : open[0];
   var urgent = open.filter(function (c) { return days(c.due) <= 14; }).length;
-  var unack = MANUALS.filter(function (m) { return !m.ack; });
   var vals = COURSES.filter(function (c) { return c.mine && c.until && c.until >= TODAY; }).map(function (c) { return { t: VAL_S[c.id] || c.t, d: c.until }; })
     .concat(EXTERNAL.filter(function (e) { return e.until >= TODAY; }).map(function (e) { return { t: VAL_S[e.t] || e.t, d: e.until }; }))
     .sort(function (a, b) { return a.d - b.d; });
@@ -164,7 +164,6 @@ function home() {
   var say = urgent === 1 ? 'eine Sache ist diese Woche wichtig.' : urgent > 1 ? urgent + ' Dinge sind bald fällig.' : 'alles ist im grünen Bereich.';
   var head = '<div class="ph hh"><div><p class="hd">' + dateStr + '</p><h1>Hallo ' + ME.name + ', ' + say + '</h1><div class="pills3">' +
     '<button data-go="trainings">' + ic('cap') + open.length + ' Trainings offen</button>' +
-    (unack.length ? '<button data-open-man="oma" data-sec="8.2.4">' + ic('book') + unack.length + ' Manual bestätigen</button>' : '') +
     '<button data-go="records">' + ic('check') + vals.length + ' Nachweise gültig</button></div></div></div>';
   var nx = '';
   if (feat) {
@@ -179,22 +178,18 @@ function home() {
       '<div class="acts3">' + (isW ? '<button class="btn p lg" data-play="winter">' : '<button class="btn p lg" data-course="' + feat.id + '">') + ic('play') + (fp ? ' Weitermachen' : ' Starten') + '</button><button class="btn s lg" data-course="' + feat.id + '">Details</button></div></div></article>';
   }
   var later = [];
-  if (!oma.ack) later.push({ i: 'book', t: 'OM-A Revision ' + oma.rev + ' bestätigen', m: 'bis ' + oma.ackBy.slice(0, 6), n: days(dmy(oma.ackBy)), a: 'data-open-man="oma" data-sec="8.2.4"' });
   open.forEach(function (c) { if (c !== feat) later.push({ i: IC[c.motif] ? c.motif : 'cap', t: c.t, m: 'bis ' + fmt(c.due).slice(0, 6) + ' · ' + c.dur + ' Min.', n: days(c.due), a: 'data-course="' + c.id + '"' }); });
   SESSIONS.forEach(function (s) { later.push({ i: 'cal', t: s.t, m: fmt(s.d).slice(0, 6) + ' · ' + s.time.slice(0, 5) + ' Uhr', n: days(s.d), a: 'data-go="trainings" data-sx="' + s.id + '"' }); });
   later.sort(function (a, b) { return a.n - b.n; });
   var cards = later.slice(0, 4).map(function (x) { return '<button class="c3" ' + x.a + '><span class="ico">' + ic(x.i) + '</span><b>' + x.t + '</b><span class="m"><span>' + x.m + '</span><span class="chip3' + (x.n <= 30 ? ' r' : '') + '">' + x.n + ' Tage</span></span></button>'; }).join('');
-  var walk = S.role === 'kabine' ? '<button class="walk3 na" data-course="lith"><span class="w3a">' + ic('video') + '</span><span class="t"><span><b>Kurzvideo: Lithium-Batterie-Brand an Bord</b><span>15 Minuten, freiwillig, neu im Katalog</span></span><span class="go">' + ic('right') + '</span></span></button>' :
-    '<button class="walk3' + (photo('walk') ? '' : ' na') + '" data-go="visual" data-vt="walk">' + (photo('walk') ? '<img src="' + photo('walk') + '" alt="">' : '<span class="w3a">' + ic('route') + '</span>') + '<span class="t"><span><b>Walkaround E195-E2</b><span>8 Prüfpunkte, mit Winterhinweisen</span></span><span class="go">' + ic('right') + '</span></span></button>';
-  var man = '<div class="box3"><div class="sh3"><h3>Manuals</h3><button class="lnk3" data-go="manuals">Alle</button></div><div class="man3">' + MANUALS.map(function (m) {
-    return '<button class="' + (m.ack ? '' : 'n') + '" data-open-man="' + m.id + '" data-sec="' + (m.ack ? m.toc[0].secs[0].no : '8.2.4') + '" aria-label="' + m.full + ', Revision ' + m.rev + (m.ack ? '' : ', neu') + '">' + m.n + '<span>Rev. ' + m.rev + '</span></button>';
-  }).join('') + '</div></div>';
+  var fc = C(S.role === 'kabine' ? 'lith' : 'diff'), fph = photo('c-' + fc.id);
+  var walk = '<button class="walk3' + (fph ? '' : ' na') + '" data-course="' + fc.id + '">' + (fph ? '<img src="' + fph + '" alt="">' : '<span class="w3a">' + ic(fc.fmt[0] === 'video' ? 'video' : 'cap') + '</span>') + '<span class="t"><span><b>' + (fc.isNew ? 'Neu: ' : '') + fc.t + '</b><span>' + fc.sub + ' · ' + fc.dur + ' Min.</span></span><span class="go">' + ic('right') + '</span></span></button>';
   var val = '<div class="box3"><div class="sh3"><h3>Gültig</h3><button class="lnk3" data-go="records">Nachweise</button></div><div class="val3">' + vals.slice(0, 5).map(function (v) {
     return '<span class="' + (days(v.d) <= 120 ? 'a' : '') + '">' + v.t + ' bis ' + fmt(v.d).slice(0, 6) + '</span>';
   }).join('') + (vals.length > 5 ? '<span class="more">+' + (vals.length - 5) + ' weitere</span>' : '') + '</div></div>';
   return head + nx +
     '<section class="sec3"><div class="sh3"><h3>Danach fällig</h3><button class="lnk3" data-go="trainings">Alle Trainings</button></div><div class="cards3">' + cards + '</div></section>' +
-    '<section class="sec3 two3">' + walk + '<div class="side3">' + man + val + '</div></section>' +
+    '<section class="sec3 two3">' + walk + '<div class="side3">' + val + '</div></section>' +
     '<section class="sec3"><div class="sh3"><h3>Gültigkeiten in den nächsten 12 Monaten</h3><span class="small mute"><em class="tsm tsm-l" aria-hidden="true"></em> Termin aus der Crew-Planung, Beispiel</span></div>' + timeline() + '</section>' +
     '<section class="sec3"><div class="sh3"><h3>Neu im Katalog</h3><button class="lnk3" data-go="catalog">Zum Katalog</button></div><div class="hscroll">' + COURSES.filter(function (c) { return c.isNew; }).map(card).join('') + '</div></section>';
 }
@@ -406,7 +401,7 @@ function findSec(mid, no) { var m = M(mid), r = null; m.toc.forEach(function (ch
 
 function stManual() {
   var P = S.p, m = M('oma'), s = findSec('oma', '8.2.4');
-  return '<div class="card doc"><div class="dh"><div><b>OM-A · Abschnitt 8.2.4</b><p class="small mute">Revision ' + m.rev + ' · gültig ab ' + m.date + ' · Änderungen am Rand markiert</p></div><button class="tg" data-open-man="oma" data-sec="8.2.4">' + ic('book') + ' Im Manual öffnen</button></div>' +
+  return '<div class="card doc"><div class="dh"><div><b>OM-A · Abschnitt 8.2.4</b><p class="small mute">Revision ' + m.rev + ' · gültig ab ' + m.date + ' · Änderungen am Rand markiert</p></div></div>' +
     '<div class="db">' + secHtml(s, m, true) + '</div>' +
     '<div class="ack"><label><input type="checkbox" id="mread"' + (P.read ? ' checked' : '') + '> Ich habe den Abschnitt gelesen und verstanden.</label>' + nextBtn('Bestätigen und weiter zum Test', P.read) + '</div></div>';
 }
@@ -560,13 +555,13 @@ function heatCell(v) {
 }
 function admTabs(r) { return '<nav class="adt" aria-label="Verwaltung">' + [['compliance', 'Compliance'], ['content', 'Inhalte und Regeln']].map(function (x) { return '<a href="#' + x[0] + '"' + (x[0] === r ? ' class="on" aria-current="page"' : '') + '>' + x[1] + '</a>'; }).join('') + '</nav>'; }
 function compliance() {
-  var oma = M('oma'), acked = 412 + (oma.ack ? 1 : 0), sel = Object.keys(S.adm.sel).filter(function (k) { return S.adm.sel[k]; }).length;
+  var sel = Object.keys(S.adm.sel).filter(function (k) { return S.adm.sel[k]; }).length;
   var wk = [51, 52, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], mx = Math.max.apply(null, DUE_WEEKS);
   return '<div class="ph"><div>' + admTabs('compliance') + '<h1>Compliance</h1><p class="mute">Stand ' + fmt(TODAY) + ' · 600 Mitarbeitende · Beispieldaten</p></div><div class="acts" style="margin:0"><button class="btn s" id="csv">' + ic('copy') + ' Überfällige als CSV kopieren</button><button class="btn p" id="audit">' + ic('download') + ' Audit-Bericht erstellen</button></div></div>' +
     '<div class="kpis"><div class="card kpi"><span>Pflichttrainings gültig</span><b>93 %</b><div class="bar"><i style="width:93%"></i></div></div>' +
     '<div class="card kpi"><span>Personen überfällig</span><b style="color:var(--red)">' + OVERDUE.length + '</b><span>davon ' + OVERDUE.filter(function (o) { return o.d > 7; }).length + ' seit mehr als 7 Tagen</span></div>' +
     '<div class="card kpi"><span>Fällig in 30 Tagen</span><b style="color:var(--amb)">57</b><span>Erinnerungen laufen automatisch</span></div>' +
-    '<div class="card kpi"><span>OM-A Rev. 14 bestätigt</span><b>' + acked + '<span style="font-size:20px;color:var(--mute)"> / 600</span></b><div class="bar"><i style="width:' + (acked / 6).toFixed(1) + '%"></i></div></div></div>' +
+    '<div class="card kpi"><span>E-Learnings abgeschlossen im Dezember</span><b>318</b><span>Durchschnitt 4,4 von 5 Sternen</span></div></div>' +
     '<div class="g21"><div class="card"><h2>Erfüllung nach Gruppe und Training</h2><div class="scroll" style="margin-top:12px"><table class="heat"><thead><tr><th>Gruppe</th>' + HEAT_COLS.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
     GROUPS.map(function (g) { return '<tr><td><b>' + g.n + '</b><br><span class="small mute">' + g.p + ' Pers.</span></td>' + HEAT[g.n].map(function (v) { return '<td>' + heatCell(v) + '</td>'; }).join('') + '</tr>'; }).join('') +
     '</tbody></table></div><div class="lg"><span><i style="background:var(--grn)"></i>95 % und mehr</span><span><i style="background:#8fd0a8"></i>90 bis 94 %</span><span><i style="background:var(--amb)"></i>80 bis 89 %</span><span><i style="background:var(--red)"></i>unter 80 %</span><span><i style="background:var(--line)"></i>nicht zugewiesen</span></div></div>' +
@@ -673,11 +668,11 @@ function addUploads(files) {
 var MSLOGO = '<svg viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>';
 function loginHtml() {
   return '<div class="lg-art' + (photo('login') ? '' : ' na') + '">' + (photo('login') ? '<img class="lg-img" src="' + photo('login') + '" alt="">' : '') + '<div class="lg-brand"><span class="lm' + (window.BRAND && BRAND.logo ? ' wide' : '') + '">' + brandMark(24) + '</span><span>Crew Academy</span></div>' +
-    '<div><h1>Was muss ich tun, und bis wann?</h1><p>Trainings, Manuals und Nachweise an einem Ort. Für Cockpit, Kabine, Ground und Technik.</p></div></div>' +
+    '<div><h1>Was muss ich tun, und bis wann?</h1><p>Alle E-Learnings und Nachweise an einem Ort. Für Cockpit, Kabine, Ground und Technik.</p></div></div>' +
     '<div class="lg-form"><div><p class="lg-eb">Interne Lernplattform</p><h2 id="lgh">Willkommen</h2><p class="mute" style="margin-top:8px">Melde dich mit deinem Firmenkonto an.</p></div>' +
     '<button class="ms" id="mslogin">' + MSLOGO + '<span>Mit Microsoft anmelden</span></button>' +
     '<div class="lg-note">' + ic('lock') + '<span>Anmeldung über euer Firmenkonto (Microsoft Entra ID, früher Azure AD). Kein eigenes Passwort, die Mehrfaktor-Anmeldung eurer IT gilt auch hier. Im Prototyp simuliert.</span></div>' +
-    '<ul class="lg-feat"><li>' + ic('users') + 'Rollen und Zielgruppen kommen automatisch aus euren Entra-Gruppen</li><li>' + ic('shield') + 'Wer austritt, verliert den Zugang sofort</li><li>' + ic('download') + 'Manuals auch offline auf dem iPad</li></ul></div>';
+    '<ul class="lg-feat"><li>' + ic('users') + 'Rollen und Zielgruppen kommen automatisch aus euren Entra-Gruppen</li><li>' + ic('shield') + 'Wer austritt, verliert den Zugang sofort</li><li>' + ic('download') + 'E-Learnings auch offline auf dem iPad</li></ul></div>';
 }
 function showLogin() {
   var el = $('#login');
@@ -700,7 +695,7 @@ function doLogout() {
 }
 
 /* ---------- Sidebar, Suche, Benachrichtigungen ---------- */
-var NAV_L = [['home', 'home', 'Start'], ['trainings', 'cap', 'Trainings'], ['catalog', 'grid', 'Katalog'], ['manuals', 'book', 'Manuals'], ['visual', 'route', 'Abläufe'], ['records', 'award', 'Nachweise']];
+var NAV_L = [['home', 'home', 'Start'], ['trainings', 'cap', 'Trainings'], ['catalog', 'grid', 'Katalog'], ['records', 'award', 'Nachweise']];
 var NAV_A = [['compliance', 'chart', 'Compliance'], ['content', 'sliders', 'Inhalte und Regeln']];
 /* ---------- Rollen für die Präsentation ---------- */
 var ROLES = { pilot: { l: 'Pilot', i: 'plane' }, kabine: { l: 'Kabine', i: 'users' }, leitung: { l: 'Training-Leitung', i: 'chart' } };
@@ -733,21 +728,20 @@ function roleBtns() {
 }
 function side() {
   var act = { course: 'trainings', player: 'trainings' }[S.route] || S.route;
-  var cnt = { trainings: openC().length, manuals: MANUALS.filter(function (m) { return !m.ack; }).length };
+  var cnt = { trainings: openC().length };
   var cur = function (x) { return act === x[0] ? ' class="on" aria-current="page"' : ''; };
   var a = function (x, icon) { return '<a href="#' + x[0] + '"' + cur(x) + '>' + (icon ? ic(x[1]) : '') + '<span>' + x[2] + '</span>' + (cnt[x[0]] ? '<span class="cnt">' + cnt[x[0]] + '</span>' : '') + '</a>'; };
   var adm = act === 'compliance' || act === 'content';
   var lead = S.role === 'leitung';
   $('#tnav').innerHTML = NAV_L.map(function (x) { return a(x); }).join('') + (lead ? '<span class="tadm"><span class="tsep" aria-hidden="true"></span><a href="#compliance"' + (adm ? ' class="on" aria-current="page"' : '') + '><span>Verwaltung</span></a></span>' : '');
-  $('#tabbar').innerHTML = (lead ? [['home', 'home', 'Start'], ['compliance', 'chart', 'Compliance'], ['content', 'sliders', 'Inhalte'], ['trainings', 'cap', 'Trainings']] : [['home', 'home', 'Start'], ['trainings', 'cap', 'Trainings'], ['manuals', 'book', 'Manuals'], ['visual', 'route', 'Abläufe']]).map(function (x) { return a(x, true); }).join('') +
+  $('#tabbar').innerHTML = (lead ? [['home', 'home', 'Start'], ['compliance', 'chart', 'Compliance'], ['content', 'sliders', 'Inhalte'], ['trainings', 'cap', 'Trainings']] : [['home', 'home', 'Start'], ['trainings', 'cap', 'Trainings'], ['catalog', 'grid', 'Katalog'], ['records', 'award', 'Nachweise']]).map(function (x) { return a(x, true); }).join('') +
     '<button id="menub2" aria-label="Mehr: Profil und weitere Seiten" aria-controls="side">' + ic('menu') + '<span>Mehr</span></button>';
-  var off = MANUALS.filter(function (m) { return m.offline; }).map(function (m) { return m.n; });
   $('#side').innerHTML = '<div class="mh"><span class="av">' + ME.name[0] + '</span><span><b>' + ME.name + '</b><small>' + ME.role + ' · ' + ME.base + '</small></span></div>' +
     '<div class="rsw"><div class="mg">Ansicht als (Präsentation)</div><div class="rsw-b" role="group" aria-label="Ansicht als">' + roleBtns() + '</div></div>' +
     '<nav aria-label="Alle Seiten"><div class="mg">Lernen</div>' + NAV_L.map(function (x) { return a(x, true); }).join('') + (lead ? '<div class="mg">Training-Abteilung</div>' + NAV_A.map(function (x) { return a(x, true); }).join('') : '') + '</nav>' +
-    '<div class="offl3">' + ic('download') + '<span><b id="offchip"></b><br>' + (off.join(', ') || 'keine') + ' und deine offenen Trainings</span></div>' +
+    '<div class="offl3">' + ic('download') + '<span><b id="offchip"></b><br>' + 'Deine offenen E-Learnings</span></div>' +
     '<button class="lo3" id="logout">' + ic('logout') + '<span>Abmelden</span></button>';
-  $('#offchip').textContent = 'Online · ' + off.length + ' Manuals offline';
+  $('#offchip').textContent = 'Auch offline verfügbar';
   $('#menub').textContent = ME.name[0];
   var rs = $('#rolesw');
   if (!rs) { rs = document.createElement('div'); rs.id = 'rolesw'; rs.className = 'rolesw'; rs.setAttribute('role', 'group'); rs.setAttribute('aria-label', 'Präsentation: Ansicht wechseln'); document.body.appendChild(rs); }
@@ -763,14 +757,11 @@ function searchRes(q) {
   FLOW.forEach(function (x) { (x.split || [x]).forEach(function (y) { if (y.t.toLowerCase().indexOf(ql) >= 0) vi.push('<button data-vnode="' + y.id + '">' + ic('route') + '<span>' + hl(y.t, q) + '<small>Ablauf Enteisung</small></span></button>'); }); });
   WALK.forEach(function (w) { if (w.t.toLowerCase().indexOf(ql) >= 0) vi.push('<button data-vwk="' + w.id + '">' + ic('plane') + '<span>' + hl(w.t, q) + '<small>Walkaround E195-E2, Punkt ' + w.id + '</small></span></button>'); });
   if (tr.length) g.push('<h4>Trainings</h4>' + tr.join(''));
-  if (mn.length) g.push('<h4>Manuals</h4>' + mn.slice(0, 5).join(''));
-  if (vi.length) g.push('<h4>Visualisierungen</h4>' + vi.slice(0, 4).join(''));
   return g.join('') || '<p class="small mute" style="padding:10px">Keine Treffer für „' + esc(q) + '“.</p>';
 }
 var NOTIF = [
   { i: 'snow', c: 'c-red', t: 'Winter Operations ist in 8 Tagen fällig', s: 'Heute, 07:00', a: 'data-course="winter"' },
   { i: 'cal', c: 'c-amb', t: 'SEP-Präsenztag am 14.01.: Vorbereitung bis 11.01. abschliessen', s: 'Gestern, 18:00', a: 'data-go="trainings" data-sx="sepday"' },
-  { i: 'book', c: 'c-amb', t: 'OM-A Revision 14 wartet auf deine Lesebestätigung', s: 'Seit 01.12.2026', a: 'data-open-man="oma" data-sec="8.2.4"' },
   { i: 'spark', c: 'c-sky', t: 'Neu im Katalog: Lithium-Batterie-Brand an Bord', s: 'Vor 2 Tagen', a: 'data-course="lith"' }
 ];
 function closePops() { $('#notif').classList.add('hide'); $('#tres').classList.add('hide'); $('#sbar').classList.remove('on'); $('#sbtn').setAttribute('aria-expanded', 'false'); }
@@ -910,7 +901,7 @@ function fromHash() {
   menuOpen(false);
   var h = location.hash.slice(1);
   prevRoute = S.route;
-  S.route = VIEWS[h] ? h : 'home';
+  S.route = VIEWS[h] && h !== 'manuals' && h !== 'visual' ? h : 'home';
   if ((S.route === 'compliance' || S.route === 'content') && S.role !== 'leitung') { applyRole('leitung'); toast('Ansicht: Training-Leitung · ' + ME.name + ', ' + ME.role, 'chart'); }
   render();
   if (!(S.route === 'manuals' && /s-/.test(document.activeElement && document.activeElement.id || ''))) {

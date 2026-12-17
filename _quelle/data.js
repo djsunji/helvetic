@@ -226,7 +226,7 @@ var QA = {
     { q: 'Ab wann läuft die Holdover-Zeit nach der neuen Revision?', a: 'Ab Beginn der letzten Anwendung, also ab Start des Anti-Icing. So steht es in OM-A 8.2.4, Revision 14.', d: '05.12.2026' },
     { q: 'Muss ich das Training jedes Jahr machen?', a: 'Ja. Winter Operations ist jährlich fällig, jeweils vor Beginn der Wintersaison.', d: '28.11.2026' }],
   dg: [
-    { q: 'Wo finde ich die aktuelle Liste der verbotenen Gegenstände?', a: 'Im OM-A im Kapitel Gefahrgut und als Merkblatt unter Manuals.', d: '30.11.2026' }]
+    { q: 'Wo finde ich die aktuelle Liste der verbotenen Gegenstände?', a: 'Im Training Dangerous Goods, Kapitel 3, und im OM-A im Kapitel Gefahrgut.', d: '30.11.2026' }]
 };
 var QOPEN = [
   { c: 'winter', q: 'Gilt der Anti-Icing-Code auch, wenn nur mit Type I enteist wurde?', who: 'Cockpit', d: '11.12.2026' },
@@ -262,7 +262,6 @@ var ROLE_DEF = {
     notif: [
       { i: 'clock', c: 'c-red', t: 'Erste Hilfe an Bord ist in 6 Tagen fällig', s: 'Heute, 07:00', a: 'data-course="aid"' },
       { i: 'cal', c: 'c-amb', t: 'SEP-Präsenztag Kabine am 21.01.: Vorbereitung bis 18.01. abschliessen', s: 'Gestern, 18:00', a: 'data-go="trainings" data-sx="sepday"' },
-      { i: 'book', c: 'c-amb', t: 'OM-A Revision 14 wartet auf deine Lesebestätigung', s: 'Seit 01.12.2026', a: 'data-open-man="oma" data-sec="8.2.4"' },
       { i: 'spark', c: 'c-sky', t: 'Neu zugewiesen: Service-Standards 2027', s: 'Vor 3 Tagen', a: 'data-course="svc"' }
     ],
     log: [
