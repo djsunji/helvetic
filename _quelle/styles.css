@@ -1052,3 +1052,27 @@ html.bph body::before{background:linear-gradient(180deg,rgba(236,240,245,.18) 0%
 /* v14b: Lesbarkeit von Titeln direkt auf dem Foto */
 .view h2,.view h3:not(.card h3):not(.box3 h3):not(.c3 h3):not(.cc h3):not(.next3 h3),.view .cnt{text-shadow:0 0 1px rgba(255,255,255,.9),0 1px 14px rgba(255,255,255,.95),0 0 28px rgba(255,255,255,.8)}
 .card h2,.box3 h2,.c3 h2,.cc h2,.next3 h2,.pop h2,.lg-form h2{text-shadow:none}
+/* v15: Gültigkeit */
+.vl3{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.vr3{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:16px;background:rgba(255,255,255,.45);box-shadow:var(--gl-edge)}
+.vr3 .vt{flex:1;min-width:0;display:flex;flex-direction:column}
+.vr3 .vt b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vr3 .vt small{color:var(--mute);font-size:12.5px}
+.vr3 .vn{font-size:12.5px;font-weight:700;padding:4px 9px;border-radius:99px;background:#e7f6ee;color:#0d6b3b;white-space:nowrap}
+.vr3.a .vn{background:#fff1dc;color:#8a5200}.vr3.r .vn{background:#fde4e8;color:#b0001f}
+.vring .bg{fill:none;stroke:rgba(20,30,40,.1);stroke-width:5}
+.vring .fg{fill:none;stroke:#16a35a;stroke-width:5;stroke-linecap:round}
+.a .vring .fg{stroke:#f08a1c}.r .vring .fg{stroke:#E4032E}
+.valg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:8px}
+.valc{display:flex;gap:16px;align-items:center;padding:18px;border-radius:24px;background:var(--gl-sheen),rgba(255,255,255,.5);box-shadow:var(--gl-edge),0 10px 30px rgba(20,30,45,.1)}
+.vcr{position:relative;flex:none;width:78px;height:78px}
+.vcr .vring{position:absolute;inset:0}
+.vcp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.vcp b{font-size:22px;font-weight:800}.vcp small{font-size:11px;color:var(--mute);margin-top:2px}
+.vcb{display:flex;flex-direction:column;gap:3px;min-width:0}
+.vcb>b{font-size:15.5px;line-height:1.25}
+.vcd{font-size:13px;color:var(--mute)}.vcd b{color:var(--ink)}
+.vcb .chip{align-self:flex-start;margin-top:4px}
+.m3d{position:relative;border-radius:28px;overflow:hidden;height:min(72vh,680px);margin-bottom:22px;box-shadow:0 0 0 1px rgba(255,255,255,.7),0 18px 40px rgba(20,30,45,.18);background:#dfe6ea}
+.m3d iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+@media(max-width:760px){.m3d{height:78vh}}

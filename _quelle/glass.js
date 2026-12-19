@@ -3,7 +3,7 @@
    und als SVG-Filter in backdrop-filter eingesetzt (Chrome und Edge). Andere Browser zeigen
    dasselbe Glas ohne Brechung, nur mit Unschärfe (siehe styles.css, Abschnitt Glas). */
 (function () {
-  var SEL = '.tnav, .cb, .pills3 button, .next3, .c3, .box3, .card, .cc, .se3, .tabbar, .rolesw, .pop, .sres, .menu5, .toast, .seg, .btn.s, .bandin .btn, .lg-form, .sbar .search input, .walk3 .go, .avb';
+  var SEL = '.tnav, .valc, .cb, .pills3 button, .next3, .c3, .box3, .card, .cc, .se3, .tabbar, .rolesw, .pop, .sres, .menu5, .toast, .seg, .btn.s, .bandin .btn, .lg-form, .sbar .search input, .walk3 .go, .avb';
   var NS = 'http://www.w3.org/2000/svg', svg = null, cache = {}, n = 0, pend = false;
   var ua = navigator.userAgent, ok = /Chrome\/\d+/.test(ua) && !/Firefox|FxiOS/.test(ua) && typeof ResizeObserver !== 'undefined';
   document.documentElement.classList.add(ok ? 'lg-on' : 'lg-off');

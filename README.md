@@ -58,3 +58,14 @@ Design: Apple „Liquid Glass“ auf Basis von Entwurf 3. Karten, Navigation, Kn
 | `_quelle/app.js` | Logik: Seiten, Navigation, Player, Verwaltung |
 | `_quelle/glass.js` | Glas-Effekt: Lichtbrechung pro Element (Chrome/Edge) |
 | `werkzeug/intern-bauen.mjs` | baut und verschlüsselt die interne Version |
+
+
+## PBN-Modell (pbn/)
+
+`pbn/index.html` ist das interaktive 3D-Modell „PBN: RNAV, RNP, RF Legs & LPV“ aus [djsunji/3dshizzl](https://github.com/djsunji/3dshizzl/tree/main/pbn), für die Crew Academy umgebaut: Rot/Weiss, immer hell, Schrift Figtree, Marke „Crew Academy“, eigene Lackierung ohne Logo. Das Original in 3dshizzl bleibt unverändert. three.js 0.147 (MIT) liegt in `pbn/lib/`, damit die Seite ohne CDN läuft. In der Plattform ist es das freiwillige Training „PBN: RNP-Anflüge in 3D“.
+
+Neu bauen, wenn sich das Original ändert:
+
+```sh
+python3 werkzeug/pbn-umbauen.py <pfad>/3dshizzl/pbn/index.html pbn/index.html
+```

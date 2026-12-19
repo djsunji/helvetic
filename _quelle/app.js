@@ -94,6 +94,11 @@ function brandMark(sz) {
   return markSvg(sz);
 }
 function setFav(id, u) { var l = document.getElementById(id); if (l && u) l.href = u; }
+var BG_ROUTE = { home: 'login', trainings: 'heck', catalog: 'walk', records: 'rumpf', course: 'nose', player: 'nose' };
+function pageBg() {
+  var k = BG_ROUTE[S.route] || 'login', u = photo(k) || photo('bg');
+  if (u) document.documentElement.style.setProperty('--page-photo', 'url("' + u + '")');
+}
 function brandApply() {
   if (photo('band')) { document.documentElement.classList.add('bph'); document.documentElement.style.setProperty('--band-img', 'url("' + photo('band') + '")'); }
   if (photo('bg')) document.documentElement.style.setProperty('--page-photo', 'url("' + photo('bg') + '")');
@@ -184,9 +189,10 @@ function home() {
   var cards = later.slice(0, 4).map(function (x) { return '<button class="c3" ' + x.a + '><span class="ico">' + ic(x.i) + '</span><b>' + x.t + '</b><span class="m"><span>' + x.m + '</span><span class="chip3' + (x.n <= 30 ? ' r' : '') + '">' + x.n + ' Tage</span></span></button>'; }).join('');
   var fc = C(S.role === 'kabine' ? 'lith' : 'diff'), fph = photo('c-' + fc.id);
   var walk = '<button class="walk3' + (fph ? '' : ' na') + '" data-course="' + fc.id + '">' + (fph ? '<img src="' + fph + '" alt="">' : '<span class="w3a">' + ic(fc.fmt[0] === 'video' ? 'video' : 'cap') + '</span>') + '<span class="t"><span><b>' + (fc.isNew ? 'Neu: ' : '') + fc.t + '</b><span>' + fc.sub + ' · ' + fc.dur + ' Min.</span></span><span class="go">' + ic('right') + '</span></span></button>';
-  var val = '<div class="box3"><div class="sh3"><h3>Gültig</h3><button class="lnk3" data-go="records">Nachweise</button></div><div class="val3">' + vals.slice(0, 5).map(function (v) {
-    return '<span class="' + (days(v.d) <= 120 ? 'a' : '') + '">' + v.t + ' bis ' + fmt(v.d).slice(0, 6) + '</span>';
-  }).join('') + (vals.length > 5 ? '<span class="more">+' + (vals.length - 5) + ' weitere</span>' : '') + '</div></div>';
+  var vlist = validItems().slice(0, 5);
+  var val = '<div class="box3"><div class="sh3"><h3>Gültigkeit</h3><button class="lnk3" data-go="records">Alle Nachweise</button></div><div class="vl3">' + vlist.map(function (v) {
+    return '<div class="vr3 ' + v.st + '">' + vRing(v, 40) + '<span class="vt"><b>' + v.t + '</b><small>gültig bis ' + fmt(v.d) + '</small></span><span class="vn">' + v.left + '</span></div>';
+  }).join('') + '</div></div>';
   return head + nx +
     '<section class="sec3"><div class="sh3"><h3>Danach fällig</h3><button class="lnk3" data-go="trainings">Alle Trainings</button></div><div class="cards3">' + cards + '</div></section>' +
     '<section class="sec3 two3">' + walk + '<div class="side3">' + val + '</div></section>' +
@@ -194,6 +200,19 @@ function home() {
     '<section class="sec3"><div class="sh3"><h3>Neu im Katalog</h3><button class="lnk3" data-go="catalog">Zum Katalog</button></div><div class="hscroll">' + COURSES.filter(function (c) { return c.isNew; }).map(card).join('') + '</div></section>';
 }
 
+/* Gültigkeit: Restlaufzeit als Ring */
+function monthsOf(e) { var m = /(\d+)/.exec(e || ''); return m ? +m[1] : 12; }
+function leftTxt(n) { return n < 0 ? 'abgelaufen' : n <= 60 ? 'noch ' + n + ' Tage' : 'noch ' + Math.round(n / 30.4) + ' Mt.'; }
+function validItems() {
+  return COURSES.filter(function (c) { return c.mine && c.until && c.until >= TODAY; }).map(function (c) { return { t: VAL_S[c.id] || c.t, full: c.t, d: c.until, m: monthsOf(c.every), done: c.done, id: c.id, src: c.type }; })
+    .concat(EXTERNAL.map(function (e) { return { t: e.t, full: e.t, d: e.until, m: 12, src: e.src }; }))
+    .map(function (v) { var n = days(v.d); v.n = n; v.pct = Math.max(0.03, Math.min(1, n / (v.m * 30.4))); v.st = n <= 60 ? 'r' : n <= 120 ? 'a' : 'g'; v.left = leftTxt(n); return v; })
+    .sort(function (a, b) { return a.d - b.d; });
+}
+function vRing(v, sz) {
+  var r = sz / 2 - 4, c = 2 * Math.PI * r;
+  return '<svg class="vring" width="' + sz + '" height="' + sz + '" viewBox="0 0 ' + sz + ' ' + sz + '" aria-hidden="true"><circle cx="' + sz / 2 + '" cy="' + sz / 2 + '" r="' + r + '" class="bg"/><circle cx="' + sz / 2 + '" cy="' + sz / 2 + '" r="' + r + '" class="fg" stroke-dasharray="' + (c * v.pct).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 ' + sz / 2 + ' ' + sz / 2 + ')"/></svg>';
+}
 function timeline() {
   var items = COURSES.filter(function (c) { return c.mine && c.type !== 'Einmalig'; }).map(function (c) { return { t: c.t, d: c.until || c.due, open: !c.until, src: '' }; })
     .concat(EXTERNAL.map(function (e) { return { t: e.t, d: e.until, open: false, src: e.src }; }))
@@ -284,12 +303,15 @@ function sesNote(c) {
 function course() {
   var c = C(S.course) || C('winter'), p = cProg(c);
   var steps = c.id === 'winter' ? STEPS : c.fmt.map(function (f) { return { k: f, t: FMT_T[f], d: '' }; });
-  var btn = c.playable
+  var btn = c.model
+    ? '<a class="btn p" href="' + c.model + '" target="_blank" rel="noopener" style="width:100%">' + ic('cube') + ' 3D-Modell im Vollbild</a>'
+    : c.playable
     ? '<button class="btn p" data-play="winter" style="width:100%">' + ic('play') + (c.until ? ' Nochmals ansehen' : p ? ' Weitermachen' : ' Training starten') + '</button>'
     : '<button class="btn p" style="width:100%" disabled>' + ic('play') + ' Training starten</button><p class="small mute" style="margin-top:10px">Im Prototyp ist nur „Winter Operations 2026/27“ vollständig befüllt. Dieses Training wäre gleich aufgebaut.</p>';
   return '<div class="ph"><div><button class="lnk" data-back>' + ic('back') + ' Zurück</button><h1>' + c.t + '</h1><p class="mute">' + c.sub + '</p></div></div>' +
-    '<div class="cd"><div class="cd-main">' + cv(c, '<span class="tag">' + c.type + '</span>') +
-    '<h2 style="margin-top:28px">Inhalt</h2><div class="steps">' + steps.map(function (s, i) {
+    (c.model ? '<div class="m3d"><iframe src="' + c.model + '" title="' + c.t + '" loading="lazy" allow="fullscreen"></iframe></div>' : '') +
+    '<div class="cd"><div class="cd-main">' + (c.model ? '' : cv(c, '<span class="tag">' + c.type + '</span>')) +
+    '<h2 style="margin-top:' + (c.model ? 0 : 28) + 'px">Inhalt</h2><div class="steps">' + steps.map(function (s, i) {
       var ok = c.id === 'winter' && S.p.done[i];
       return '<div class="stp"><span class="n">' + ic(ok ? 'check' : FMT_IC[s.k]) + '</span><span style="flex:1"><b>' + s.t + '</b>' + (s.d ? '<span class="small mute"> · ' + s.d + '</span>' : '') + '</span>' + (ok ? '<span class="chip c-grn">Erledigt</span>' : '') + '</div>';
     }).join('') + '</div></div>' +
@@ -494,7 +516,7 @@ function flowView() {
     '<div class="acts">' + (m ? '<button class="btn s" data-open-man="' + m.id + '" data-sec="' + n.ref[1] + '">' + ic('book') + ' ' + m.n + ' ' + n.ref[1] + '</button>' : '') +
     (n.ch !== undefined ? '<button class="btn s" data-vidch="' + n.ch + '">' + ic('video') + ' Im Lernvideo</button>' : '') + '</div>' +
     '<div class="acts" style="border-top:1px solid var(--line);padding-top:14px;margin-top:16px"><button class="btn p" id="fauto">' + ic(V.auto ? 'pause' : 'play') + (V.auto ? ' Anhalten' : ' Ablauf durchspielen') + '</button><button class="btn s" id="fprev">' + ic('left') + '</button><button class="btn s" id="fnext">' + ic('right') + '</button></div></div>';
-  return '<div class="vgrid"><div class="card">' + chart + '</div>' + det + '</div><p class="small mute" style="margin-top:14px">Beispielablauf, vereinfacht. Nicht für den Flugbetrieb.</p>';
+  return '<div class="valg"><div class="card">' + chart + '</div>' + det + '</div><p class="small mute" style="margin-top:14px">Beispielablauf, vereinfacht. Nicht für den Flugbetrieb.</p>';
 }
 function wkPct() { return Object.keys(S.vis.ok).length / WALK.length * 100; }
 function wkHead() {
@@ -541,8 +563,15 @@ function records() {
   }).join('');
   return '<div class="card prof"><div class="av">' + ME.name[0] + '</div><div><h2>' + ME.name + '</h2><p class="mute">' + ME.role + ' · ' + ME.base + ' · Personalnummer ' + ME.staff + '</p></div>' +
     '<div class="stats"><div><b>' + nValid + '</b><span>abgeschlossen und gültig</span></div><div><b>' + openC().length + '</b><span>offen</span></div><div><b>' + S.log.length + '</b><span>Protokolleinträge</span></div></div></div>' +
-    '<div class="sh"><h2>Qualifikationen und Trainings</h2><button class="btn s sm" id="rcopy">' + ic('copy') + ' Übersicht kopieren</button></div>' +
-    '<div class="card" style="padding:6px 14px"><div class="scroll"><table class="stack"><thead><tr><th>Training</th><th>Typ</th><th>Abgeschlossen</th><th>Gültig bis / fällig</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>' +
+    '<div class="sh"><h2>Gültigkeit</h2><button class="btn s sm" id="rcopy">' + ic('copy') + ' Übersicht kopieren</button></div>' +
+    '<div class="valg">' + validItems().map(function (v) {
+      return '<div class="valc ' + v.st + '"><div class="vcr">' + vRing(v, 78) + '<span class="vcp"><b>' + (v.n <= 60 ? v.n : Math.round(v.n / 30.4)) + '</b><small>' + (v.n <= 60 ? 'Tage' : 'Monate') + '</small></span></div>' +
+        '<div class="vcb"><b>' + v.full + '</b><span class="mute small">' + v.src + (v.done ? ' · abgeschlossen ' + fmt(v.done) : '') + '</span>' +
+        '<span class="vcd">gültig bis <b>' + fmt(v.d) + '</b></span><span class="chip ' + (v.st === 'g' ? 'c-grn' : 'c-amb') + '">' + (v.st === 'g' ? 'Gültig' : 'Läuft bald ab') + '</span></div></div>';
+    }).join('') + '</div>' +
+    '<div class="sh"><h2>Offen</h2></div>' +
+    '<div class="card" style="padding:6px 14px"><div class="scroll"><table class="stack"><thead><tr><th>Training</th><th>Typ</th><th>Fällig bis</th><th>Status</th></tr></thead><tbody>' +
+    mine.filter(function (c) { return !c.until; }).map(function (c) { return '<tr><td><b>' + c.t + '</b></td><td>' + c.type + '</td><td>' + (c.due ? fmt(c.due) : '–') + '</td><td>' + chip(c) + '</td></tr>'; }).join('') + '</tbody></table></div></div>' +
     '<div class="sh"><h2>Protokoll</h2><span class="small mute">Unveränderbar, mit Zeitstempel. Grundlage für Audits.</span></div>' +
     '<div class="card"><ul class="log">' + S.log.map(function (l) { return '<li><span class="tm">' + l.tm + '</span><span class="lc">' + ic(l.i) + '</span><span><b>' + esc(l.t) + '</b><small>' + esc(l.s) + '</small></span></li>'; }).join('') + '</ul></div>';
 }
@@ -883,6 +912,7 @@ function render() {
   lastView = key;
   $('#view').innerHTML = (VIEWS[S.route] || home)();
   bandHead();
+  pageBg();
   if (S.sx) { var se = S.route === 'trainings' && $('#se-' + S.sx); S.sx = null; if (se) { se.classList.add('hl'); setTimeout(function () { se.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 80); } }
   if (S.route === 'player' && S.p.step === 0) { vDraw(); if (S.p.playing) vPlay(true); }
   if (S.route === 'compliance') drawTrend();

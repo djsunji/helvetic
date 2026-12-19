@@ -61,8 +61,8 @@ var IC = {
 function ic(n, cls) {
   return '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || '') + '</svg>';
 }
-var FMT_IC = { video: 'video', slides: 'slides', exercise: 'hand', manual: 'book', test: 'test' };
-var FMT_T = { video: 'Video', slides: 'Folien', exercise: 'Übung', manual: 'Manual', test: 'Test' };
+var FMT_IC = { '3d': 'cube', video: 'video', slides: 'slides', exercise: 'hand', manual: 'book', test: 'test' };
+var FMT_T = { '3d': 'Interaktives 3D-Modell', video: 'Video', slides: 'Folien', exercise: 'Übung', manual: 'Manual', test: 'Test' };
 
 var _uid = 0;
 function uid(p) { return (p || 'u') + (++_uid); }
